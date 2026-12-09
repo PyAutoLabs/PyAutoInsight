@@ -22,6 +22,12 @@ Two live producers are registered: autolens_inference (`lens`) and
 autofit_inference (`fit`). Test fixtures exercise generic reading only and are
 never registered as adopters.
 
+The dashboard's Inference Results section is one table across both producers:
+one row group per comparison problem, showing the Nautilus baseline and the
+fastest other sampler with an accepted answer. Each problem opens a page with
+every sampler and the per-seed breakdown. REFERENCE.md "Inference Results"
+defines the grouping and acceptance rules.
+
 ### Shared board presentation
 
 Rendering the HTML board requires a current PyAutoBrain checkout beside this

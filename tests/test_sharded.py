@@ -269,14 +269,15 @@ def test_migrating_from_must_be_an_older_version_of_the_pin(body_map, value):
     assert any("migrating_from" in p for p in problems)
 
 
-def test_board_lists_shards_not_every_record(lens3, web, tmp_path):
+def test_board_tables_problems_not_shards_or_records(lens3, web, tmp_path):
     index, files = make_v3()
     publish(web, SHA_A, index, files)
     s = ingest.ingest(lens3, tmp_path, now="2026-10-02T00:00:00Z")
     page = board.render_html([s], campaign_data={"campaigns": [], "tasks": []})
     text = board.render_markdown([s], campaign_data={"campaigns": [], "tasks": []})
     for out in (page, text):
-        assert "proto@1/leg0" in out and "proto@2/leg1" in out
-        assert "Provenance:" not in out
-    assert "dashboard/records/proto%402/leg1.json" in text  # blob URL, quoted at the commit
+        assert "Provenance:" not in out and "proto@1/leg0" not in out
+    # proto@2 supersedes proto@1; one sampler alone is not a comparison problem.
+    assert "1 records from earlier protocol versions" in page
+    assert "0 problems" in page
     assert board.render_state([s])["headline"].startswith("1 projects · 3 records")

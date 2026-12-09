@@ -29,7 +29,7 @@ def test_current_ledger_and_migration_validate():
     assert data["last_checkin"] is None or (
         Path(campaigns.ORGAN_ROOT, data["last_checkin_report"]).is_file()
     )
-    assert any(c["status"] == "blocked" for c in data["campaigns"])
+    assert any(c["status"] == "parked" for c in data["campaigns"])
     assert any(c["status"] == "needs-decision" for c in data["campaigns"])
     assert all(c["job_status"].strip() for c in data["campaigns"])
 

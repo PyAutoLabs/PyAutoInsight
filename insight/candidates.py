@@ -1,11 +1,19 @@
 """Curated public literature handoff; expectations are not benchmark evidence."""
 
+import html
 import json
 from datetime import date
 from urllib.parse import urlparse
 
 from insight import ORGAN_ROOT
-from insight.setup_browser import disclosure, e
+
+
+def e(value):
+    return html.escape("unknown" if value is None else str(value), quote=True)
+
+
+def disclosure(title, content, *, opened=False):
+    return f"<details{' open' if opened else ''}><summary>{e(title)}</summary>{content}</details>"
 
 
 def load(path=None):

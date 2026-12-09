@@ -4,20 +4,20 @@
   "repo": "PyAutoInsight",
   "status": "yellow",
   "headline": "2 projects \u00b7 13808 records \u00b7 0 cached",
-  "updated": "2026-12-07T10:02:55Z",
+  "updated": "2026-12-09T19:53:37Z",
   "pages_url": "https://pyautolabs.github.io/PyAutoInsight/",
   "items": [
     {
       "id": "insight:lens",
       "severity": "yellow",
-      "text": "lens: ok \u00b7 835 records \u00b7 0/835 accepted by producer; remaining assessments shown below \u00b7 freshness policy unspecified \u00b7 evidence time unknown",
+      "text": "lens: ok \u00b7 835 records \u00b7 0/835 accepted by producer \u00b7 freshness policy unspecified \u00b7 evidence time unknown",
       "url": "https://pyautolabs.github.io/PyAutoInsight/#lens",
       "prompt": null
     },
     {
       "id": "insight:fit",
       "severity": "yellow",
-      "text": "fit: ok \u00b7 12973 records \u00b7 5129/12973 accepted by producer; remaining assessments shown below \u00b7 freshness policy unspecified \u00b7 evidence 2026-10-15T16:38:44Z",
+      "text": "fit: ok \u00b7 12973 records \u00b7 5129/12973 accepted by producer \u00b7 freshness policy unspecified \u00b7 evidence 2026-10-15T16:38:44Z",
       "url": "https://pyautolabs.github.io/PyAutoInsight/#fit",
       "prompt": null
     }
