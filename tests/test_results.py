@@ -1,0 +1,201 @@
+"""The Inference Results table: problems, baseline + best rows, no inlined record JSON."""
+
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+from test_board import view
+
+from insight import board, candidates, results
+
+
+def run(base, rid, sampler, seed=0, total=60.0, evals=20000, offset=None, acceptance=None):
+    r = deepcopy(base)
+    r.update(id=rid, sampler=sampler, seed=seed, stage=None, pipeline="search", archived=False)
+    r["timings"]["total_s"] = total
+    r["work"]["likelihood_evaluations"] = evals
+    if offset is not None:
+        r["diagnostics"]["values"]["truth_delta_sigma"] = {"a": offset, "b": -offset / 2}
+    if acceptance:
+        r["scientific"]["acceptance"] = acceptance
+    r["evidence_paths"] = [f"results/{rid}.json"]
+    return r
+
+
+@pytest.fixture
+def lens(registry_file, fake_mind):
+    s = view(registry_file, fake_mind, "lens_summary_v2.json")
+    base = s.doc["records"][0]
+    s.doc["records"] += [
+        run(base, "n0", "nautilus", 0, 100.0, offset=0.5),
+        run(base, "n1", "nautilus", 1, 120.0, offset=0.7),
+        run(base, "f0", "smc", 0, 20.0, offset=0.4),
+        run(base, "f1", "smc", 1, 30.0, offset=4.0),
+        run(base, "x0", "zeus", 0, 5.0, offset=9.0),
+        run(base, "u0", "emcee", 0, 1.0),
+    ]
+    return s
+
+
+def test_slam_stage_and_parent_rows_are_not_tabled(registry_file, fake_mind):
+    s = view(registry_file, fake_mind, "lens_summary_v2.json")
+    s.doc["records"][1].update(stage=None, pipeline="slam")
+    found, notes = results.problems(s)
+    assert found == [] and notes["staged"] == 5
+    assert "5 SLaM stage and pipeline-parent records" in results.table_html([s])
+
+
+def test_baseline_fastest_accepted_alternative_and_bold_best(lens):
+    (p,), _ = results.problems(lens)
+    assert p.baseline.sampler == "nautilus" and p.baseline.wall == 110.0
+    assert p.alternative.sampler == "smc"  # 1/2 accepted; zeus 0/1, emcee unknown
+    assert p.best is p.alternative and p.alternative.accepted_text == "1/2"
+    assert [v.sampler for v in p.shown] == ["nautilus", "smc"]
+    page = results.table_html([lens])
+    assert page.count('data-class="optimal"') == 1
+    assert 'data-role="alternative" data-class="optimal"' in page
+    assert "zeus" not in page and "emcee" not in page
+    detail = results.detail_pages([lens], lambda s: "")
+    assert "zeus" in detail and "emcee" in detail and "Per-seed breakdown" in detail
+    assert 'data-problem="imaging/delaunay/hst"' in detail
+
+
+def test_unknown_acceptance_is_never_eligible(lens):
+    for r in lens.doc["records"]:
+        r["diagnostics"]["values"].pop("truth_delta_sigma", None)
+    (p,), _ = results.problems(lens)
+    assert p.alternative is None and p.best is None
+    assert p.baseline.accepted_text == "unknown"
+    assert "No other sampler has an accepted answer" in results.table_html([lens])
+
+
+def test_failed_runs_count_against_acceptance(lens):
+    lens.doc["records"][-3]["execution"]["status"] = "failed: SystemExit: 143"
+    assert results.acceptance(lens.doc["records"][-3]) == "failed"
+
+
+def test_likelihood_evals_fall_back_to_diagnostics():
+    r = {"work": None, "diagnostics": {"values": {"likelihood_evals": 4850}}}
+    assert results.likelihood_evals(r) == 4850
+    r["work"] = {"likelihood_evaluations": 10}
+    assert results.likelihood_evals(r) == 10
+    assert results.likelihood_evals({"work": {}, "diagnostics": {"values": {}}}) is None
+
+
+def test_protocol_problems_use_the_current_version_per_dataset_and_backend(lens):
+    base = lens.doc["records"][0]
+    recs = []
+    for pid in ("toy@1", "toy@2"):
+        for backend in ("jax_cpu", "numpy"):
+            for sampler, acc in (("nautilus", "accepted"), ("bfgs", "rejected")):
+                r = run(base, f"{pid}-{backend}-{sampler}", sampler, acceptance=acc)
+                r["scientific"]["protocol_id"] = pid
+                r["backend"] = backend
+                r["dataset"]["class"] = "toy_blend"
+                recs.append(r)
+    lens.doc["records"] = recs
+    found, notes = results.problems(lens)
+    assert sorted(p.id for p in found) == ["toy@2/toy_blend/jax_cpu", "toy@2/toy_blend/numpy"]
+    assert notes["protocol"] == 4 and notes["current_protocols"] == ["toy@2"]
+    assert all(p.alternative is None and p.best is p.baseline for p in found)
+
+
+def test_nautilus_only_setups_are_disclosed(lens):
+    base = lens.doc["records"][0]
+    solo = run(base, "solo", "nautilus", offset=0.1)
+    solo["setup_id"] = "imaging/mge/hst"
+    lens.doc["records"].append(solo)
+    _, notes = results.problems(lens)
+    assert notes["nautilus_only"] == ["imaging/mge/hst"]
+    assert "1 setup have Nautilus only" in results.table_html([lens])
+
+
+def test_board_embeds_no_record_json_and_escapes_labels(lens):
+    lens.doc["setups"][0]["label"] = '<script>alert("x")</script>'
+    lens.doc["records"][-1]["diagnostics"]["values"]["posterior"] = {"secret_param": {}}
+    page = board.render_html([lens], now="2026-10-04T00:00:00Z")
+    assert "<script>alert" not in page and "&lt;script&gt;" in page
+    assert "secret_param" not in page and "dependency_revisions" not in page
+    assert "max_likelihood_parameters" not in page
+
+
+def test_detail_pages_keep_failed_refresh_and_local_qualifications(lens):
+    lens.cached = True
+    lens.errors = ["latest refresh failed <network>"]
+    lens.doc["valid_until"] = "2026-01-01T00:00:00Z"
+    page = board.render_html([lens], now="2026-10-08T00:00:00Z")
+    detail = page.split('id="inference-pages"', 1)[1]
+    assert "latest refresh failed &lt;network&gt;" in detail
+    assert "past its declared freshness deadline" in detail
+    assert "original capture and evidence times retained" in detail
+    lens.source, lens.dirty = "local", True
+    assert "Dirty checkout: True" in board.render_html([lens])
+
+
+def test_fit_figures_use_the_pinned_raw_url_only_for_remote_captures(lens):
+    lens.doc["records"][-2]["figures"] = [{"kind": "fit", "path": "results/fit plot.png"}]
+    (p,), _ = results.problems(lens)
+    html = results.figures_html(p)
+    assert (
+        f"raw.githubusercontent.com/PyAutoLabs/autolens_inference/{'a' * 40}/results/fit%20plot.png"
+        in html
+    )
+    lens.source = "local"
+    assert results.figures_html(p) == ""
+    p.records[0]["figures"] = []
+    lens.source = "remote"
+    for r in p.records:
+        r.pop("figures", None)
+    assert results.figures_html(p) == ""
+
+
+def test_warm_start_total_names_the_provider_on_the_run_row(lens):
+    r = lens.doc["records"][-4]
+    r["timings"]["total_s"] = 1150.1580484
+    r["warm_start"] = {"provider": "nautilus"}
+    r["provider_wall_s"] = 1076.469658
+    detail = results.detail_pages([lens], lambda s: "")
+    assert "1150.1580484 (incl. nautilus warm-start provider 1076.469658)" in detail
+
+
+def test_markdown_table_bolds_the_best_row(lens):
+    text = "\n".join(results.markdown([lens]))
+    assert "| **PyAutoLens / HST Delaunay** | **smc** |" in text
+    assert "nautilus (baseline)" in text
+
+
+def test_candidate_data_changes_invalidate_board_digest(registry_file, fake_mind, monkeypatch):
+    snapshot = view(registry_file, fake_mind)
+    before = board.input_marker([snapshot], {})
+    data = candidates.load()
+    data[0]["reviewed_at"] = "2026-10-09"
+    monkeypatch.setattr(candidates, "load", lambda: data)
+    assert board.input_marker([snapshot], {}) != before
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("paper_url", "javascript:alert(1)"),
+        ("code_url", "//evil"),
+        ("expected_uses", "not a list"),
+        ("reviewed_at", "not a date"),
+    ],
+)
+def test_invalid_candidate_feed_fails_closed(tmp_path, key, value):
+    import json
+
+    data = candidates.load()
+    data[0][key] = value
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        candidates.load(path)
+
+
+def test_assets_route_problems_and_copy_use_live_editable_value():
+    css, js = results.assets()
+    assert "text.value" in js and "text.select()" in js
+    assert "view === 'problem'" in js
+    assert '[data-class="optimal"]' in css and "[hidden]" in css
+    assert Path(results.ORGAN_ROOT / "sampler_candidates.json").exists()

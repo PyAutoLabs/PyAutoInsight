@@ -17,14 +17,26 @@ def main():
     from playwright.sync_api import sync_playwright
 
     doc = json.loads((ROOT / "tests/fixtures/lens_summary_v2.json").read_text())
-    other = deepcopy(doc["setups"][0])
-    other.update(id="imaging/delaunay/euclid", instrument="euclid", label="Euclid Delaunay")
-    doc["setups"].append(other)
-    numba = deepcopy(doc["records"][0])
-    numba.update(
-        id="numba-only-record", backend="numba_cpu", sampler="numba-only-sampler", archived=False
-    )
-    doc["records"].append(numba)
+    base = doc["records"][0]
+    for rid, sampler, seed, total, offset in (
+        ("n0", "nautilus", 0, 100.0, 0.5),
+        ("n1", "nautilus", 1, 120.0, 0.7),
+        ("s0", "smc", 0, 20.0, 0.4),
+        ("z0", "zeus", 0, 5.0, 9.0),
+    ):
+        r = deepcopy(base)
+        r.update(id=rid, sampler=sampler, seed=seed, stage=None, pipeline="search")
+        r["timings"]["total_s"] = total
+        r["diagnostics"]["values"]["truth_delta_sigma"] = {"a": offset}
+        doc["records"].append(r)
+        if sampler != "zeus":
+            other = deepcopy(r)
+            other.update(id=rid + "-euclid", setup_id="imaging/delaunay/euclid")
+            other["dataset"] = dict(r["dataset"], instrument="euclid", id="sim-euclid")
+            doc["records"].append(other)
+    euclid = deepcopy(doc["setups"][0])
+    euclid.update(id="imaging/delaunay/euclid", instrument="euclid", label="Euclid Delaunay")
+    doc["setups"].append(euclid)
     instance = registry.Instance(
         "lens",
         "autolens_inference",
@@ -46,67 +58,46 @@ def main():
         )
         page = context.new_page()
         errors = []
-        context.on("page", lambda tab: tab.on("pageerror", lambda error: errors.append(str(error))))
+        page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(path.as_uri())
         assert page.locator("#inference-home").is_visible()
         assert not page.locator("#inference-pages").is_visible()
         page.locator("h2#evidence").locator("xpath=ancestor::details[1]").evaluate("e=>e.open=true")
-        page.locator("summary", has_text="PyAutoLens").last.click()
-        page.locator("summary", has_text="Imaging").first.click()
-        with page.expect_popup() as popup:
-            page.locator(".setup-choice").first.click()
-        detail = popup.value
-        detail.wait_for_load_state()
-        assert "view=setup" in detail.url
-        assert not detail.locator("#inference-home").is_visible()
-        assert detail.locator(".setup-page:not([hidden]) h1").inner_text() == "Delaunay (JAX)"
-        assert (
-            detail.locator(".setup-page:not([hidden])")
-            .get_by_text("No accepted baseline selected", exact=True)
-            .is_visible()
-        )
-        detail.locator(".setup-page:not([hidden]) summary", has_text="smc ·").click()
-        assert (
-            detail.locator(
-                ".setup-page:not([hidden]) summary", has_text="mass_total[1] · warm"
-            ).count()
-            == 1
-        )
-        active = detail.locator(".setup-page:not([hidden])")
-        assert "numba-only-sampler" not in active.inner_text()
-        active.locator("[data-instrument]").select_option(label="EUCLID")
-        assert "euclid" in detail.url and "implementation=jax" in detail.url
-        assert (
-            "No recorded Delaunay (JAX) results"
-            in detail.locator(".setup-page:not([hidden])").inner_text()
-        )
-        detail.go_back()
-        assert "hst" in detail.url
-        assert (
-            detail.locator(
-                ".setup-page:not([hidden]) [data-instrument] option:checked"
-            ).inner_text()
-            == "HST"
-        )
-        detail.goto(
-            path.as_uri()
-            + "?view=setup&instance=lens&setup=imaging%2Fdelaunay%2Fhst&implementation=numba"
-        )
-        active = detail.locator(".setup-page:not([hidden])")
-        assert active.locator("h1").inner_text() == "Delaunay (Numba)"
-        assert active.locator("summary", has_text="numba-only-sampler").count() == 1
-        assert active.locator("summary", has_text="smc ·").count() == 0
-        # Routine provenance is accessible but not expanded on the page.
-        assert not active.get_by_text("Captured source branch:", exact=False).is_visible()
-        detail.set_viewport_size({"width": 390, "height": 844})
-        assert detail.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        detail.goto(path.as_uri() + "?view=setup&instance=lens&setup=imaging%2Fdelaunay%2Fhst")
-        assert detail.locator(".setup-page:not([hidden]) h1").inner_text() == "Delaunay (JAX)"
-        detail.goto(path.as_uri() + "?view=setup&instance=lens&setup=missing")
-        assert detail.locator("#inference-home").is_visible()
-        assert "unavailable" in detail.locator("#setup-route-status").inner_text()
-        detail.go_back()
-        assert detail.locator(".setup-page:not([hidden]) h1").is_visible()
+        table = page.locator("[data-results]")
+        assert table.locator("tbody[data-problem]:not([hidden])").count() == 2
+        assert table.locator('[data-id="tally"]').inner_text() == "2 problems"
+        # One problem per instrument: the instrument column is shown, then folds.
+        assert table.locator('thead th[data-col="instrument"]').is_visible()
+        table.locator('select[data-filter="instrument"]').select_option("euclid")
+        assert table.locator('[data-id="tally"]').inner_text() == "1 problem"
+        assert not table.locator('thead th[data-col="instrument"]').is_visible()
+        assert "euclid instrument" in table.locator('[data-id="constant-caption"]').inner_text()
+        table.locator('select[data-filter="instrument"]').select_option("")
+        best = table.locator('tbody[data-problem="imaging/delaunay/hst"] tr[data-class="optimal"]')
+        assert best.count() == 1 and "smc" in best.inner_text()
+        assert "zeus" not in table.inner_text()
+        table.locator('tbody[data-problem="imaging/delaunay/hst"] a.row-open').first.click()
+        assert "view=problem" in page.url
+        assert not page.locator("#inference-home").is_visible()
+        active = page.locator("article.detail-page:not([hidden])")
+        assert active.locator("h1").inner_text() == "PyAutoLens / HST Delaunay"
+        assert "zeus" in active.inner_text()
+        assert page.title() == "PyAutoLens / HST Delaunay · PyAutoInsight"
+        page.go_back()
+        assert page.locator("#inference-home").is_visible()
+        page.go_forward()
+        active.locator("a.back-link").click()
+        assert page.locator("#inference-home").is_visible()
+        page.goto(path.as_uri() + "?view=problem&instance=lens&problem=missing")
+        assert page.locator("#inference-home").is_visible()
+        assert "not in the captured evidence" in page.locator("#setup-route-status").inner_text()
+        page.goto(path.as_uri() + "?view=problem&instance=lens&problem=imaging%2Fdelaunay%2Feuclid")
+        detail = page.locator("article.detail-page:not([hidden])")
+        assert detail.locator("h1").inner_text() == "PyAutoLens / Euclid Delaunay"
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size({"width": 1440, "height": 1000})
+        page.goto(path.as_uri())
         page.locator("#sampler-candidates").locator("xpath=ancestor::details[1]").evaluate(
             "e=>e.open=true"
         )
@@ -124,9 +115,8 @@ def main():
         nojs = browser.new_context(java_script_enabled=False)
         fallback = nojs.new_page()
         fallback.goto(path.as_uri())
-        assert fallback.locator("#inference-pages").is_visible()
-        fallback.locator(".setup-page>summary").first.click()
-        assert fallback.locator(".setup-page h1").first.is_visible()
+        assert not fallback.locator("#inference-pages").is_visible()
+        assert fallback.locator("[data-results] table").count() == 1
         with patch(
             "insight.decisions.load",
             return_value=[
@@ -157,7 +147,7 @@ def main():
         assert not errors, errors
         browser.close()
     print(
-        "Chromium: new tab, history, empty route, editable copy/fallback, no-JS and mobile viewport passed"
+        "Chromium: filters, folding, problem routes, history, editable copy/fallback, no-JS and mobile viewport passed"
     )
 
 

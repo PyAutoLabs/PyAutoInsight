@@ -47,8 +47,8 @@ public archive links. Large samples remain in project storage.
 
 Warm starts (additive, v1 and v2): a record may carry `warm_start` (provider
 provenance), `provider_wall_s` and `consumer_total_s`. Its `total_s` is then the
-producer's combined attempt cost, with a `total_s` definition saying so; the board
-shows that total and names the provider's share. The reader still sums nothing.
+producer's combined attempt cost, with a `total_s` definition saying so; a problem's
+per-run rows show that total and name the provider's share. The reader still sums nothing.
 
 Comparisons declare id, records and protocol. The reader refuses changed scientific
 target/dataset/model/pipeline/stage/seed identities and incompatible clock definitions.
@@ -219,9 +219,9 @@ unique across shards and comparisons resolved across them. An altered or
 mismatched shard makes the capture `invalid` and a shard that cannot be fetched
 makes it `unavailable`; either way the whole capture is refused and the last
 good one stays shown. No partial capture is shown. The
-board lists one row per shard (protocol, records, execution, convergence and
-acceptance counts, a link to the shard at the captured commit), never every
-record; each shard file holds the full record provenance.
+board never lists every record: it tables comparison problems (see Inference
+Results) and links each variant's shard files at the captured commit; each shard
+file holds the full record provenance.
 
 A capture keeps the index in `snapshots/<instance>.json` (no inline records) and
 each shard's bytes, unchanged, at `snapshots/<instance>/<path>`. A refresh reuses
@@ -299,22 +299,48 @@ Before shipping: Ruff, formatting, full pytest and offline contract validation.
 Integration CI validates Brain's feed contract. Actual sender/receiver success and
 receipt revision are deployment evidence, distinct from mocked workflow tests.
 
-## Setup browser and candidate handoff
+## Inference Results and candidate handoff
 
-Version 2 captures expose project → dataset family → model setup navigation.
-Each setup opens a new tab with a stable `?view=setup&instance=…&setup=…`
-address. The headline shows only the producer-selected, validator-qualified
-reference baseline. Missing acceptance remains explicit; historical runtime is
-never promoted into an expected runtime. Sampler records show initialization,
-hardware, compilation/cache state and measured clock/work units separately.
-Baseline manifests, archived results, comparison refusals and provenance remain
-available in disclosures. Unmapped records remain reachable from the project.
-Without JavaScript, setup content remains accessible as ordinary disclosures.
-Images, when declared, resolve at the captured producer revision.
-A record that declares lifecycle fields shows one provenance line in its
-disclosure, `Setup: <setup_mode> · <backend>/<device>/<operator>/<precision> ·
-<host_class> · <model_variant>`, with missing parts omitted. The line filters
-and ranks nothing.
+Inference Results is one filterable table across every registered instance,
+mirroring Pulse's timing tables (`insight/results.py`). It groups records into
+comparison problems, one row group each:
+
+- a protocol feed (records naming `scientific.protocol_id`, the autofit_inference
+  v3 capture): the newest version of each protocol family × dataset class ×
+  backend. Records of earlier protocol versions are counted, not tabled;
+- a setup feed (the autolens_inference v2 capture): setup × model hash × dataset
+  hash, tabled only when at least two samplers ran it. Setups whose records are
+  Nautilus only are listed in the coverage disclosure ("N setups have Nautilus
+  only; awaiting fixed-stage problems (phase 2)").
+
+SLaM stage records and SLaM pipeline parents (`stage` set, or `pipeline` starting
+`slam`) and archived records are never tabled; they stay in the snapshots and the
+coverage disclosure counts them.
+
+Within a problem, runs of one variant (sampler, settings, hardware) are
+aggregated across seeds: median wall time (`timings.total_s`), median likelihood
+evaluations (`work.likelihood_evaluations`, else `diagnostics.values.likelihood_evals`),
+median seconds per evaluation, and accuracy (the median largest truth offset in
+sigma, else median ln Z). A run is accepted when the producer ruled it accepted;
+without a producer ruling, a completed run whose largest truth offset is below 3σ
+counts as accepted, a failed run never does, and anything else is `unknown`. A
+variant is eligible when at least half its runs are accepted (the
+autofit_inference catalogue's ≥ 50 % convention); all-`unknown` variants never are.
+The table shows the Nautilus baseline (the fastest eligible Nautilus variant, else
+the one with most completed runs) and the fastest eligible non-Nautilus variant,
+and bolds the faster eligible row (`tr[data-class="optimal"]`). When no other
+sampler is eligible a note row says so. Filters (project, dataset, model,
+instrument) hide whole problems; dataset, model, instrument and hardware columns
+fold into a caption while every visible row shares one value.
+
+Each problem opens a detail page at `?view=problem&instance=…&problem=…`: every
+variant side by side with the same columns, the per-seed breakdown (each run with
+its evidence link, or a per-data-seed summary and the shard links above 30 runs)
+and, when a record declares `figures: [{kind: fit, path}]` or the setup an
+`image_path`, the image from its commit-pinned raw URL (remote captures only;
+nothing is shown otherwise). Stale, failed, cached and local-preview warnings
+stay visible on the board and on every detail page. The board embeds no record
+JSON or posteriors; snapshots and receipts keep the full capture.
 
 Full-fit wall-time validation is not an Insight artefact. It is a PyAutoPulse
 evidence axis (`walltime-validation@1`, Pulse registry instance `lens-walltime`),
@@ -332,21 +358,11 @@ The candidate file participates in the dashboard input digest. Regenerate the
 board after changing it and run the offline check.
 
 The required Chromium navigation check (`python tests/browser_setup.py`, after
-installing Playwright and Chromium) covers new-tab routing, mobile width,
-unknown routes, history, editable clipboard payloads and the no-JavaScript
-fallback alongside the full Python suite.
-
-The results browser groups instrument-specific setup IDs beneath one likelihood
-choice, matching Pulse's model list. Implementation is an independent view filter:
-JAX and Numba records never share a result panel, and unrecognized backends remain
-explicitly unspecified. Imaging Delaunay/Rectangular also expose empty Numba/JAX
-filters when there are no measurements; these links claim neither runtime nor
-implementation availability. Instrument selection updates the URL within the
-opened tab and supports browser history. Existing setup links still resolve.
-Routine capture/integrity metadata is available in the machine-readable receipts
-and snapshots, not an Evidence details disclosure. Actual stale, failed, cached
-and local-preview warnings remain visible. JAX choices carry an explicit (JAX) label. Campaign tables display only
-name, recent progress and next steps; the complete ledger remains authoritative.
+installing Playwright and Chromium) covers the filters, column folding, problem
+routes, unknown routes, history, mobile width, editable clipboard payloads and
+the no-JavaScript fallback alongside the full Python suite. Campaign tables
+display only name, recent progress and next steps; the complete ledger remains
+authoritative.
 
 ## Decision History
 

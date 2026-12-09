@@ -37,9 +37,9 @@ campaigns:
 - id: hst-imaging-mass-samplers
   title: 'HST imaging, clean slate: Nautilus base on A100, jax_cpu and numba_cpu at a pinned release, mass stage with linear
     lens light and with it fixed, then other samplers on the mass stage'
-  status: needs-decision
-  updated: '2026-10-19'
-  next: 'Nothing is queued (scheduler empty after the human-directed cancel 2026-10-19 ~15:51Z). Each step needs human authorisation: (1) Confirm keeping output/autolens/prepared/ (agent proposal, not yet confirmed: wave.py needs output/autolens/prepared/<config>/seed_<n>/<variant>/manifest.json for every sampler wave and the divergence repro needs it; only re-running the base mass stage regenerates it). (2) File a Mind bug task and run a laptop repro of the jax_gpu sparse fixed-light mass_total[1] divergence (both seeds) before any CPU or sampler wave uses the sparse fixed-light problem. (3) Rerun the cancelled sparse legs under the flat layout: jax_cpu sparse seed 1 from source_pix[2], jax_cpu sparse lightfixed mass_total[1] (both seeds), numba_cpu sparse lightfixed mass_total[1] (both seeds). (4) GPU wave 1 attempt 2 (nautilus+emcee, --array=0-11%4). The RAL checkout is now at c3ca4de, which contains the #34 fix, and the attempt-1 arms are archived. (5) Commit the clean-slate rows through an autolens_inference PR. numba_cpu dense stays dropped (decisions/hst-cleanslate-drop-numba-dense.md).'
+  status: superseded
+  updated: '2026-12-09'
+  next: 'Superseded 2026-12-09 by the autolens_inference validation campaign (the SLaM validation runs under results/*/validation/, captured as inference-summary@2); the clean-slate rows and the 2026-10-19 check-in stay as history.'
   recent_progress: '2026-10-19 (checkins/2026-10-19T171637Z.md, focused clean-up): 412539 (jax_cpu dense) COMPLETED. On the human''s decision, 412541 (jax_cpu sparse) and 412565 (numba_cpu sparse) were cancelled with partial stages left on disk. jax_cpu sparse: seed 0 has slam_base complete; seed 1 has source_lp[1] and source_pix[1] complete. numba sparse: slam_base complete on both seeds. All lightfixed mass_total[1] stages are incomplete. autolens_inference#36 (flatten, closes #35) merged as c3ca4de 2026-10-19T15:53:33Z. flatten_cleanslate.py --apply ran on RAL (28 moves, 55 rewrites) and on the laptop mirror (28 moves, 38 rewrites). Stage output now lives at output/autolens/imaging/hst/slam/<variant>/<config>/seed_<n>/<stage>/, prepared problems at output/autolens/prepared/<config>/seed_<n>/<variant>/ and rows at results/slam/imaging/hst/<variant>/<config>/. RAL and laptop each hold 1974 files with identical paths and sizes. The wave-1 attempt-1 material (output/experiments, output/experiment_sources, results/searches/experiments) was moved aside to /mnt/ral/jnightin/inference/aside/autolens_inference_cleanslate_wave1_attempt1/ on RAL and to /mnt/c/Users/Jammy/Science/inference/aside/autolens_inference_cleanslate_wave1_attempt1/ on the laptop. Earlier (2026-10-18): A100 base complete; the sparse fixed-light mass_total[1] diverged on both seeds (Cortex observation, human reading pending).'
   blockers: 'Sparse fixed-light mass-stage divergence unexplained (needs reproduction). Reruns of the cancelled sparse legs and wave 1 attempt 2 need human authorisation. Keeping prepared/ awaits human confirmation. The RAL checkout pull blocker is cleared (c3ca4de).'
   job_status: 'Read 2026-10-19 15:49:05Z (squeue/sacct on RAL by the architect), pin 2026.10.17.1. 412539 (jax_cpu dense) COMPLETED: 412539_0 ended 2026-10-18T23:46:01 (elapsed 1-05:59:53), 412539_1 ended 2026-10-18T20:43:11 (elapsed 1-02:57:03; elapsed from sacct ~17:25Z, Cortex PR #73 e3ab356); rows not read. 412541 (jax_cpu sparse) and 412565 (numba_cpu sparse) were RUNNING; the human had them scancelled ~15:51Z (sacct CANCELLED, elapsed 1-23:04:43 / 1-20:52:11). The queue was empty afterwards. Earlier: 412535 and 412537 (A100) COMPLETED; 412563 (numba_cpu dense) FAILED (dropped); 412543 wave 1 attempt 1, from sacct 2026-10-19 ~17:25Z (Cortex PR #73 e3ab356): _0.._17 FAILED 2026-10-17 (ends 18:51:38-20:32:26Z, elapsed 00:04:15-00:47:10), _18 CANCELLED after 00:04:00, _[19-23] CANCELLED unstarted at 20:01:03Z; output and rows archived in aside/autolens_inference_cleanslate_wave1_attempt1. Compute submitted 2026-10-19: none.'
@@ -49,8 +49,8 @@ campaigns:
 - id: point-source-admission
   title: Point-source sampler admission
   status: needs-decision
-  updated: '2026-10-04'
-  next: Assess a bounded gradient-sampler admission proposal with the human; no new job is authorized.
+  updated: '2026-12-09'
+  next: 'As of 2026-12-09 the point_source/simple setup carries multi_start_adam and multi_start_adam_n3000 rows (five seeds each, jax_cpu and jax_gpu) beside five Nautilus seeds, shown in the Inference Results table. Assess a bounded gradient-sampler admission proposal with the human; no new job is authorized.'
   recent_progress: 2 October project record reports five Nautilus seeds; no gradient-sampler admission measurement.
   blockers: Gradient cost share and sampler admission remain unmeasured; Pulse owns likelihood optimisation.
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -58,9 +58,9 @@ campaigns:
   project: autolens_inference
 - id: graphical-ep
   title: Graphical and EP inference coordination
-  status: active
-  updated: '2026-10-23'
-  next: 'Two wave-1 findings shipped (PyAutoFit#1712, #1714; pending release). Human decisions next: the tail-stable TruncatedNormalMessage.log_partition prompt and the loggaussian moments prompt (message maths), then the three human-gated reruns (slope moments, ic50 from N=50 with mean-field widths, ep_toy wave-2 go).'
+  status: parked
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Two wave-1 findings shipped (PyAutoFit#1712, #1714; pending release). Human decisions next: the tail-stable TruncatedNormalMessage.log_partition prompt and the loggaussian moments prompt (message maths), then the three human-gated reruns (slope moments, ic50 from N=50 with mean-field widths, ep_toy wave-2 go).'
   recent_progress: 2026-10-23 — PyAutoFit#1711 (zero-SUCCESS factors are converged NO_CHANGE updates; criterion 6 amended, Cortex#75) and #1713 (NaN evidence named once per fit) shipped as #1712 and #1714 with autofit_workspace_test#115/#116; ledger reconciled in tasks/ep_campaign_state_2026-10-23.md.
   blockers: 'Three science reruns await human go. The shared RAL PyAutoFit mirror 404b3e5f7 is frozen for euclid_dr1 and lacks #1655/#1656, so the reruns need a private PyAutoFit checkout on RAL; output/ was vaulted to z_vault/ 2026-10-14. NaN in EP evidence accumulation and the moments loggaussian scatter Jacobian stay filed in Mind (the latter is the human''s call, overlapping PyAutoFit#1498/#1331).'
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -68,9 +68,9 @@ campaigns:
   project: graphical_ep
 - id: analytic-gaussian
   title: Analytic Gaussian ensemble and control calibration
-  status: blocked
-  updated: '2026-10-23'
-  next: 'Run the planned diagnostic (archive/tasks/analytic_gaussian/minimal_ep_legb_mu_threshold.md) on a passing, an edge and the worst mu seed; N=25 stays written but unsubmitted until it lands.'
+  status: parked
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Run the planned diagnostic (archive/tasks/analytic_gaussian/minimal_ep_legb_mu_threshold.md) on a passing, an edge and the worst mu seed; N=25 stays written but unsubmitted until it lands.'
   recent_progress: '2026-10-23 reconciled against Cortex 5fa4eb98: wave 1 (342413, 200 seeds at N=5) accepted as the baseline R-20260910-04 — autofit EP exact on the Gaussian leg, leg B sigma misses as pre-registered (78/200), collapse 0/200. Astra and an independent Opus review favour an under-calibrated mu threshold on criterion 2 and flag the per-site sigma>0 clip (analytic_ep_minimal.py:333) as the one audit target.'
   blockers: 'The criterion-2 mu-threshold diagnostic is unrun; N=25 is unsubmitted until it lands. The shared RAL PyAutoFit mirror 404b3e5f7 is frozen for euclid_dr1 and lacks #1655/#1656, so the reruns need a private PyAutoFit checkout on RAL; output/ was vaulted to z_vault/ 2026-10-14.'
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -78,9 +78,9 @@ campaigns:
   project: analytic_gaussian
 - id: ep-toy-gaussian
   title: N=50 NUTS versus three EP repeats
-  status: needs-decision
-  updated: '2026-10-23'
-  next: 'Human go; then add the n50_seed42_w2 toy.SAMPLES entry, push, and submit NUTS (64 GB) then EP with SAMPLE=n50_seed42_w2 exported.'
+  status: parked
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Human go; then add the n50_seed42_w2 toy.SAMPLES entry, push, and submit NUTS (64 GB) then EP with SAMPLE=n50_seed42_w2 exported.'
   recent_progress: '2026-10-23 reconciled against Cortex 5fa4eb98: wave 1 (342639 + 342640_[0-2]) failed on infrastructure — EP x3 on EMFILE (fixed by PyAutoFit#1632/#1634, in the RAL mirror 404b3e5f7), NUTS on OOM at 8 GB during XLA compilation. Wave 2 is prepared but not submitted (submit_nuts raised to 64 GB, submit_ep unchanged at 8 GB). The N=50 collapse question is unanswered.'
   blockers: 'Explicit human go; the n50_seed42_w2 sample entry is not yet added.'
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -88,9 +88,9 @@ campaigns:
   project: ep_toy_gaussian
 - id: slope-hierarchy-scale
   title: Hierarchical slope recovery at scale
-  status: blocked
-  updated: '2026-10-23'
-  next: 'Rerun the N=25 EP arm with projection=moments on a private PyAutoFit checkout on RAL and compare its scatter against the NUTS baseline (human-gated); write the NUTS summary JSON offline from z_vault/sample_n25_seed42 samples.csv.'
+  status: parked
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the N=25 EP arm with projection=moments on a private PyAutoFit checkout on RAL and compare its scatter against the NUTS baseline (human-gated); write the NUTS summary JSON offline from z_vault/sample_n25_seed42 samples.csv.'
   recent_progress: '2026-10-23 reconciled against Cortex 5fa4eb98: N=25 graphical baselines in — joint NUTS (342350_0) mean 1.994 [1.976, 2.014], sigma 0.087 [0.074, 0.104] vs truth 2.0/0.1; per-lens naive parent 1.999/0.089. The EP arm returned the prior on the Laplace projection (343299: hierarchical factor 0/50 SUCCESS). The cure PyAutoFit#1656 (projection=moments) is released in 2026.10.7.1.'
   blockers: 'The EP arm needs a moments rerun (human go). The shared RAL PyAutoFit mirror 404b3e5f7 is frozen for euclid_dr1 and lacks #1655/#1656, so the reruns need a private PyAutoFit checkout on RAL; output/ was vaulted to z_vault/ 2026-10-14.'
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -98,9 +98,9 @@ campaigns:
   project: slope_hierarchy_scale
 - id: ic50-scale
   title: IC50 EP and graphical scale ladder
-  status: blocked
-  updated: '2026-10-23'
-  next: 'Rerun the EP ladder on a private PyAutoFit checkout with output on and a fixed seed, report hill_coef widths from the mean field (human-gated), then give ep_lbfgs_jax a witness as the scale lever.'
+  status: parked
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the EP ladder on a private PyAutoFit checkout with output on and a fixed seed, report hill_coef widths from the mean field (human-gated), then give ep_lbfgs_jax a witness as the scale lever.'
   recent_progress: '2026-10-23 reconciled against Cortex 5fa4eb98: EP passes N=5/10/25 (coef_mean within 3 sigma; 26/50/140 s per sweep) and died at N=50 on a projection assert, now cured by PyAutoFit#1655 (ProjectionException recovery, released 2026.10.7.1). Graphical is cheaper but overconfident beyond N=25; EP hill_coef widths are not yet comparable because util.py reports factor-message widths.'
   blockers: 'The N=50 rung needs a rerun with mean-field hill_coef widths (human go). The shared RAL PyAutoFit mirror 404b3e5f7 is frozen for euclid_dr1 and lacks #1655/#1656, so the reruns need a private PyAutoFit checkout on RAL; output/ was vaulted to z_vault/ 2026-10-14.'
   job_status: unknown — live scheduler not queried; historical ledger states are not current job evidence
@@ -108,13 +108,9 @@ campaigns:
   project: ic50_workspace
 - id: gaussian-x3-search-benchmark
   title: PyAutoFit search benchmark on gaussian_x3 (autofit_inference)
-  status: running
-  updated: '2026-10-16'
-  next: 'B5c-2b (draft/research/autofit_inference/search_ext_b5c2b_scored_wave_submit.md): realisations 2-3 and
-    their exact references, the correlated_nd@2 scored-wave manifest (83 cells x 50 seeds x 3 realisations,
-    12 450 runs) and its probe for 8 probe-first cells, then the submit on RAL --partition=ral from a private
-    pinned copy with the A2 memory requests; correlated_nd@2 is frozen (autofit_inference 44c5e77f1fb0); the
-    family is catalogued apart from gaussian_x3 and ranks nothing across families.'
+  status: complete
+  updated: '2026-12-09'
+  next: 'Closed 2026-12-09: autofit_inference #4, #8, #10, #12, #14 and #17 are all closed; wave 2 is judged and published as inference-summary@3, and its rows now feed the Inference Results table. Any further search-benchmark wave opens as a new campaign.'
   recent_progress: Wave 2 closed (B5b-2, 2026-10-15, autofit_inference#12) — RAL 409930 pulled, 12,750 rows
     admitted at the pin df6d218f10cd with 0 missing; NSS 50-step leads both evidence rankings; the catalogue
     ranks only legs with success rate >= 50 % over >= 20 attempts (post-hoc presentation convention); fit
@@ -124,16 +120,31 @@ campaigns:
     tasks, 2026-10-15)
   evidence: https://github.com/PyAutoLabs/autofit_inference/issues/12
   project: autofit_inference
+- id: multi-galaxy-hard-samplers
+  title: 'multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem'
+  status: active
+  updated: '2026-12-09'
+  next: 'Fix the label swap of the two same-redshift MGE sources (autolens_inference#79) before reading
+    per-source truth offsets; decide which NSS settings to carry forward; phase 2 adds fixed-stage problems so
+    the Nautilus-only SLaM setups gain a second sampler on the Inference Results table.'
+  recent_progress: 'autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150
+    and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The
+    Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both
+    live500 Nautilus legs and one NSS leg failed (SystemExit 143).'
+  blockers: 'Per-source truth offsets are unreliable until autolens_inference#79 is fixed. Nautilus GPU offload
+    of posterior derived quantities is open as autolens_inference#76.'
+  job_status: unknown — live scheduler not queried
+  evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
+  project: autolens_inference
 tasks:
 - id: drop_1e3_prior_centring_after_631
   campaign: slam-hst-base
   title: Drop the 1e-3 prior centring for shear / multipole / ell_comps in the benchmark
-  status: blocked
+  status: ready
   priority: normal
   path: tasks/drop_1e3_prior_centring_after_631.md
-  updated: '2026-10-04'
-  next: Verify the release containing Galaxy#634 and Lens#754 before changing priors; retain zero-centre gradient
-    witness. Carried into hst-imaging-mass-samplers phase 1 as a prior-identity question for the frozen model.
+  updated: '2026-12-09'
+  next: 'Unblocked 2026-12-09: PyAutoGalaxy#634 (finite jax.grad at zero shear / multipole / ell_comps) merged 2026-09-27. Confirm the release that carries it before changing priors; retain the zero-centre gradient witness.'
   evidence: https://github.com/PyAutoLabs/PyAutoMind/blob/8dd1edc7e04c960daae3663513c61395823eddb0/draft/feature/autolens_inference/drop_1e3_prior_centring_after_631.md
 - id: reconcile_cortex_ledger_references
   campaign: slam-hst-base
@@ -149,51 +160,47 @@ tasks:
 - id: ep_campaign
   campaign: graphical-ep
   title: EP campaign — phase map for the 2026 Q3 graphical/EP push
-  status: needs-decision
+  status: parked
   priority: high
   path: tasks/ep_campaign.md
-  updated: '2026-10-23'
-  next: 'Reconciled 2026-10-23 in tasks/ep_campaign_state_2026-10-23.md (the original map stays byte-preserved); human gates: three EP reruns and PyAutoFit#1711 review. This campaign map is never issued or bulk scheduled.'
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconciled 2026-10-23 in tasks/ep_campaign_state_2026-10-23.md (the original map stays byte-preserved); human gates: three EP reruns and PyAutoFit#1711 review. This campaign map is never issued or bulk scheduled.'
   evidence: https://github.com/PyAutoLabs/PyAutoMind/blob/8dd1edc7e04c960daae3663513c61395823eddb0/draft/research/graphical_ep/ep_campaign.md
 - id: ep_scoping
   campaign: graphical-ep
   title: Expectation Propagation Scale-Up — Scoping
-  status: needs-slicing
+  status: parked
   priority: high
   path: tasks/ep_scoping.md
-  updated: '2026-10-04'
-  next: Reconcile completed wrapper work and Pulse profiling ownership before selecting a bounded remaining
-    inference phase.
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile completed wrapper work and Pulse profiling ownership before selecting a bounded remaining inference phase.'
   evidence: https://github.com/PyAutoLabs/PyAutoMind/blob/8dd1edc7e04c960daae3663513c61395823eddb0/draft/research/graphical_ep/ep_scoping.md
 - id: graphical_scoping
   campaign: graphical-ep
   title: Graphical Model Scale-Up — Scoping
-  status: needs-slicing
+  status: parked
   priority: high
   path: tasks/graphical_scoping.md
-  updated: '2026-10-04'
-  next: Reconcile current Cortex scale results and library dependencies; select one bounded inference phase
-    with a witness.
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile current Cortex scale results and library dependencies; select one bounded inference phase with a witness.'
   evidence: https://github.com/PyAutoLabs/PyAutoMind/blob/8dd1edc7e04c960daae3663513c61395823eddb0/draft/research/graphical_ep/graphical_scoping.md
 - id: gradient_sampler_validated_likelihoods
   campaign: point-source-admission
   title: NUTS/HMC trial on validated likelihoods
-  status: needs-decision
+  status: parked
   priority: normal
   path: tasks/gradient_sampler_validated_likelihoods.md
-  updated: '2026-10-04'
-  next: 'An unscoped idea, not permission to submit: reconcile point-source admission with imaging and weak-lensing
-    candidate targets.'
+  updated: '2026-12-09'
+  next: 'Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: An unscoped idea, not permission to submit: reconcile point-source admission with imaging and weak-lensing candidate targets.'
   evidence: https://github.com/PyAutoLabs/PyAutoMind/blob/8dd1edc7e04c960daae3663513c61395823eddb0/ideas.md
 - id: gaussian_x3_search_wave1
   campaign: gaussian-x3-search-benchmark
   title: gaussian_x3 search benchmark — wave 1 (the pilot)
-  status: blocked
+  status: complete
   priority: normal
   path: tasks/gaussian_x3_search_wave1.md
-  updated: '2026-10-14'
-  next: Pilot stopped at 223 of 520 runs and is not restarted; freeze gaussian_x3@2 from its 17-row calibration
-    before any scored run; the deferred cells move to scored wave 2 (after A2 and A4).
+  updated: '2026-12-09'
+  next: 'Closed 2026-12-09: the pilot stopped at 223 of 520 runs by design; gaussian_x3@2 was frozen from its calibration and the deferred cells ran in scored wave 2 (autofit_inference#4 closed).'
   evidence: https://github.com/PyAutoLabs/autofit_inference/issues/4
 - id: correlated_nd_pilot
   campaign: gaussian-x3-search-benchmark
@@ -209,31 +216,30 @@ tasks:
 - id: gaussian_x3_search_wave2
   campaign: gaussian-x3-search-benchmark
   title: gaussian_x3 search benchmark — wave 2 (scored)
-  status: running
+  status: complete
   priority: high
   path: tasks/gaussian_x3_search_wave2.md
-  updated: '2026-10-15'
-  next: Wave 2 is closed and judged (B5b-2); the fit snapshot is captured from main under inference-summary@3
-    after the B5b-2 PRs merge.
+  updated: '2026-12-09'
+  next: 'Closed 2026-12-09: wave 2 is judged (B5b-2, autofit_inference#12 closed) and captured from main as inference-summary@3; its rows feed the Inference Results table.'
   evidence: https://github.com/PyAutoLabs/autofit_inference/issues/12
 - id: hst_mass_base_light_modes
   campaign: hst-imaging-mass-samplers
   title: 'HST imaging mass stage, clean slate: Nautilus base on A100 and jax_cpu at release 2026.10.17.1, linear
     and fixed lens light'
-  status: needs-decision
+  status: superseded
   priority: high
   path: tasks/hst_mass_base_light_modes.md
-  updated: '2026-10-19'
-  next: 'A100 legs complete; jax_gpu sparse fixed-light mass_total[1] diverged (Cortex observation, human reading pending). 412539 (jax_cpu dense) COMPLETED 2026-10-18, elapsed 1-05:59:53 / 1-02:57:03 (sacct 2026-10-19 ~17:25Z, Cortex PR #73 e3ab356); its rows were not re-read in the 2026-10-19 record. 412541 (jax_cpu sparse) and 412565 (numba_cpu sparse) were CANCELLED 2026-10-19 ~15:51Z on the human''s decision. Completed at cancel: jax_cpu sparse seed 0 slam_base; jax_cpu sparse seed 1 source_lp[1] and source_pix[1]; numba sparse slam_base on both seeds. Every lightfixed mass_total[1] is incomplete. The partial stage dirs stay under output/autolens/imaging/hst/slam/<variant>/<config>/seed_<n>/. A rerun of the remainder under the flat layout needs human authorisation. numba_cpu dense dropped (2026-10-18 decision).'
+  updated: '2026-12-09'
+  next: 'Superseded 2026-12-09 by the autolens_inference validation campaign (the SLaM validation runs under results/*/validation/, captured as inference-summary@2); the partial clean-slate stages stay as history.'
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/36
   checkin_report: checkins/2026-10-19T171637Z.md
 - id: hst_mass_samplers_wave1
   campaign: hst-imaging-mass-samplers
   title: 'HST imaging mass stage: sampler comparison, wave 1'
-  status: needs-decision
+  status: superseded
   priority: normal
   path: tasks/hst_mass_samplers_wave1.md
-  updated: '2026-10-19'
-  next: 'Fix merged as autolens_inference#34; the RAL checkout was fast-forwarded to c3ca4de (includes #34 and the #36 flat layout) on 2026-10-19, so the pull blocker is cleared. Attempt 2 (nautilus+emcee, --array=0-11%4, NUTS/SMC deferred) is NOT submitted and needs human authorisation. It reads output/autolens/prepared/<config>/seed_0/<variant>/manifest.json. Attempt-1 material (output/experiments 341M, output/experiment_sources 76M, the 8 failed NUTS/SMC rows from results/searches/experiments) was moved aside 2026-10-19 on the human''s decision to /mnt/ral/jnightin/inference/aside/autolens_inference_cleanslate_wave1_attempt1/ (RAL) and /mnt/c/Users/Jammy/Science/inference/aside/autolens_inference_cleanslate_wave1_attempt1/ (laptop), so attempt 2 starts clean.'
+  updated: '2026-12-09'
+  next: 'Superseded 2026-12-09 by the autolens_inference validation campaign (the SLaM validation runs under results/*/validation/, captured as inference-summary@2); autolens_inference#27 is closed and attempt 2 was never submitted.'
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/34
   checkin_report: checkins/2026-10-19T171637Z.md
