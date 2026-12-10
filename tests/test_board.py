@@ -80,8 +80,24 @@ def test_render_respects_supplied_clock_for_freshness(registry_file, fake_mind):
     s = view(registry_file, fake_mind)
     s.doc["evidence_updated_at"] = "2020-01-01T00:00:00Z"
     s.doc["valid_until"] = "2020-01-03T00:00:00Z"
-    assert "valid · deadline" in board.render_html([s], now="2020-01-02T00:00:00Z")
-    assert "stale · deadline" in board.render_html([s], now="2020-01-04T00:00:00Z")
+    stale = "past its declared freshness deadline"
+    assert stale not in board.render_html([s], now="2020-01-02T00:00:00Z")
+    assert stale in board.render_html([s], now="2020-01-04T00:00:00Z")
+
+
+def test_board_and_markdown_carry_no_instance_status_prose(registry_file, fake_mind):
+    s = view(registry_file, fake_mind)
+    html = board.render_html([s], now="2026-10-04T00:00:00Z")
+    text = board.render_markdown([s], now="2026-10-04T00:00:00Z")
+    for page in (html, text):
+        assert "accepted by producer" not in page and "freshness policy" not in page
+        assert board.marker(s) in page
+    assert "instance-status" not in html and "Ingest receipt" not in html
+    assert "Integrity:" not in text and "Qualification:" not in text
+    # The state feed and its #instance anchor are unchanged.
+    state = board.render_state([s], now="2026-10-04T00:00:00Z")
+    assert "accepted by producer" in state["items"][0]["text"]
+    assert f'id="{s.instance.instance}"' in html
 
 
 def test_capture_freshness_is_conservative(registry_file, fake_mind):

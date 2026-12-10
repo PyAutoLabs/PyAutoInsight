@@ -32,8 +32,8 @@ BASELINE = "nautilus"
 TRUTH_SIGMA = 3.0
 PER_RUN_LIMIT = 30  # variants with more runs get a per-data-seed summary instead
 # Problem attributes: each is a filter and a data-* attribute on the problem's rows.
+# The project is not a filter: each project has its own collapsible section.
 FILTERS = (
-    ("project", "Project"),
     ("dataset", "Dataset"),
     ("model", "Model"),
     ("instrument", "Instrument"),
@@ -45,7 +45,7 @@ FOLDABLE = (
     ("instrument", "Instrument", "{} instrument"),
     ("hardware", "Hardware", "{} hardware"),
 )
-UNITS = {"Likelihood evals": "evals", "Wall time": "s", "s/eval": "s / eval", "Runs": "seeds"}
+UNITS = {"Likelihood evals": "evals", "Wall time": "h", "s/eval": "s / eval", "Runs": "seeds"}
 PROJECTS = {"autolens_inference": "PyAutoLens", "autofit_inference": "PyAutoFit"}
 
 
@@ -64,6 +64,15 @@ def _median(values):
 
 def project_label(snapshot) -> str:
     return PROJECTS.get(snapshot.instance.repo, snapshot.instance.repo)
+
+
+def project_slug(label: str) -> str:
+    """PyAutoPulse's section slug: ``PyAutoLens`` -> ``pyautolens``."""
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
+
+def section_id(label: str) -> str:
+    return f"results-{project_slug(label)}"
 
 
 # ------------------------------------------------------------- record fields ---
@@ -342,9 +351,12 @@ def problems(snapshot):
 
 
 def wall_text(value) -> str:
-    if value is None:
-        return "—"
-    return f"{value:,.1f}" if value < 1e5 else f"{value:,.0f}"
+    """Wall time in hours to two decimals (``value`` is in seconds)."""
+    return "—" if value is None else f"{value / 3600:,.2f}"
+
+
+def seconds_text(value) -> str:
+    return f"{value:,.1f} s" if value < 1e5 else f"{value:,.0f} s"
 
 
 def evals_text(value) -> str:
@@ -415,6 +427,12 @@ def _num_td(text, title="") -> str:
     return f'<td class="num"{tip}>{e(text)}</td>'
 
 
+def _wall_td(value, note="") -> str:
+    """Hours in the cell, the exact seconds in its title."""
+    title = "; ".join(t for t in (seconds_text(value) if value is not None else "", note) if t)
+    return _num_td(wall_text(value), title)
+
+
 def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
     cells = []
     for key in ("dataset", "model", "instrument"):
@@ -427,7 +445,7 @@ def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
     )
     cells.append(_num_td(len(v.runs), f"{v.completed} completed"))
     cells.append(_num_td(evals_text(v.evals), "median likelihood evaluations"))
-    cells.append(_num_td(wall_text(v.wall), "median fit-call wall time (total_s)"))
+    cells.append(_wall_td(v.wall, "median fit-call wall time (total_s)"))
     cells.append(_num_td(per_eval_text(v.per_eval), "median of wall time / likelihood evals"))
     cells.append(f"<td>{e(v.accuracy_text)}</td>")
     cells.append(f'<td title="{v.unknown} with acceptance unknown">{e(v.accepted_text)}</td>')
@@ -469,7 +487,7 @@ def problem_body(p: Problem, constants) -> str:
     others = len(p.variants) - len(p.shown)
     head = (
         f'<tr class="problem-head"><th colspan="{ncols - 1}" scope="rowgroup">{e(p.label)}'
-        f' <span class="muted">· {e(p.fields["project"])} · {len(p.variants)} variants of '
+        f' <span class="muted">· {len(p.variants)} variants of '
         f"{len(p.samplers)} samplers</span></th>{open_cell(p)}</tr>"
     )
     rows = []
@@ -490,12 +508,12 @@ def problem_body(p: Problem, constants) -> str:
     return f"<tbody{_attrs(p)}>{head}{''.join(rows)}</tbody>"
 
 
-def selectors(problem_list) -> str:
+def selectors(problem_list, prefix="results") -> str:
     fields = []
     for key, title in FILTERS:
         values = sorted({str(p.fields[key]) for p in problem_list if p.fields[key] is not None})
         fields.append(
-            f'<label for="results-{key}">{title}<select id="results-{key}" data-filter="{key}">'
+            f'<label for="{prefix}-{key}">{title}<select id="{prefix}-{key}" data-filter="{key}">'
             '<option value="" selected>All</option>'
             + "".join(f'<option value="{e(v)}">{e(v)}</option>' for v in values)
             + "</select></label>"
@@ -539,34 +557,63 @@ def coverage_html(notes_by_instance) -> str:
     )
 
 
-def table_html(views) -> str:
-    """The cross-instance results section (filters, tally, table, coverage)."""
-    all_problems, notes = [], []
+def by_project(views):
+    """``{label: (instances, problems, coverage notes)}`` in view order; feeds without a doc skipped."""
+    out: dict[str, tuple[list, list, list]] = {}
     for s in views:
         if not s.doc:
             continue
         found, note = problems(s)
-        all_problems += found
-        notes.append((project_label(s), note))
-    constants = constant_columns(all_problems)
+        label = project_label(s)
+        instances, found_all, notes = out.setdefault(label, ([], [], []))
+        instances.append(s.instance.instance)
+        found_all += found
+        notes.append((label, note))
+    return out
+
+
+def project_section(label, instances, problem_list, notes) -> str:
+    """One project's collapsible results section (PyAutoPulse's ``project-group``).
+
+    Its selectors, tally, caption, table, empty state and coverage note act on this
+    project only: the results script scopes everything to its ``[data-results]`` root.
+    """
+    slug = project_slug(label)
+    constants = constant_columns(problem_list)
     caption = caption_text(constants)
-    return (
-        '<section class="results-browser" data-results aria-label="Inference results">'
-        + selectors(all_problems)
+    anchors = "".join(f'<span class="anchor" id="{e(i)}"></span>' for i in instances)
+    n = len(problem_list)
+    body = (
+        f'<section class="results-browser" data-results aria-label="{e(label)} inference results">'
+        + anchors
+        + selectors(problem_list, f"results-{slug}")
         + f'<div class="table-tools"><span class="tally" data-id="tally" title="Comparison problems in this table">'
-        f"{len(all_problems)} problem{'' if len(all_problems) == 1 else 's'}</span></div>"
+        f"{n} problem{'' if n == 1 else 's'}</span></div>"
         + f'<p class="constant-caption" data-id="constant-caption"{"" if caption else " hidden"}>{e(caption)}</p>'
         + '<div class="tablewrap"><table class="results-table">'
         + _head(constants)
-        + "".join(problem_body(p, constants) for p in all_problems)
+        + "".join(problem_body(p, constants) for p in problem_list)
         + "</table></div>"
-        + f'<p class="empty" data-id="no-rows"{" hidden" if all_problems else ""}>'
-        "No comparison problem matches this selection.</p>"
-        + coverage_html(notes)
+        + f'<p class="empty" data-id="no-rows"{" hidden" if problem_list else ""}>'
+        "No comparison problem matches this selection.</p>" + coverage_html(notes) + "</section>"
+    )
+    return (
+        f'<details class="project-group" id="{section_id(label)}" data-project="{e(label)}">'
+        f'<summary>{e(label)}</summary><div class="project-body">{body}</div></details>'
+    )
+
+
+def table_html(views) -> str:
+    """The Inference Results: one collapsible section per project, then the row rule."""
+    sections = [project_section(label, *parts) for label, parts in by_project(views).items()]
+    return (
+        '<div class="results-projects">'
+        + ("".join(sections) or '<p class="empty">No inference feed was captured.</p>')
         + '<p class="muted">Rows: the Nautilus baseline and the fastest other sampler with an '
         "accepted answer (at least half its runs accepted), medians across seeds; the faster "
         "accepted row is bold. Acceptance is the producer's ruling, else a largest truth offset "
-        "below 3σ; otherwise it is unknown and never eligible.</p>" + "</section>"
+        "below 3σ; otherwise it is unknown and never eligible. Wall time is in hours; hover a "
+        "cell for the exact seconds.</p></div>"
     )
 
 
@@ -593,13 +640,25 @@ def shard_paths(snapshot) -> dict[str, str]:
 
 
 def total_text(r) -> str:
-    """The run's ``total_s`` as the producer stated it, naming a warm-start provider's share."""
+    """The run's ``total_s`` in hours, naming a warm-start provider's share."""
     total = wall_s(r)
     provider = r.get("provider_wall_s")
     if total is None or not _num(provider):
         return wall_text(total)
     name = (r.get("warm_start") or {}).get("provider") or "unnamed"
-    return f"{total} (incl. {name} warm-start provider {provider})"
+    return f"{wall_text(total)} (incl. {name} warm-start provider {wall_text(provider)})"
+
+
+def total_title(r) -> str:
+    """The exact seconds behind :func:`total_text`, as the producer stated them."""
+    total = wall_s(r)
+    if total is None:
+        return ""
+    provider = r.get("provider_wall_s")
+    if not _num(provider):
+        return f"{total} s"
+    name = (r.get("warm_start") or {}).get("provider") or "unnamed"
+    return f"{total} s (incl. {name} warm-start provider {provider} s)"
 
 
 def _seed(r) -> str:
@@ -628,7 +687,7 @@ def run_table(p: Problem, v: Variant, shards) -> str:
         rows.append(
             f"<tr><td>{e(_seed(r))}</td><td>{e((r.get('execution') or {}).get('status'))}</td>"
             + _num_td(evals_text(n))
-            + _num_td(total_text(r))
+            + _num_td(total_text(r), total_title(r))
             + _num_td(per_eval_text(w / n if w is not None and n else None))
             + f"<td>{e(accuracy(truth_offset(r), log_evidence(r)))}</td>"
             f"<td>{e(acceptance(r))}</td><td>{_blob(p.snapshot, path, 'record')}</td></tr>"
@@ -648,7 +707,7 @@ def data_seed_table(p: Problem, v: Variant, shards) -> str:
             + _num_td(len(runs))
             + f"<td>{acc}/{len(runs)}</td>"
             + _num_td(evals_text(_median(likelihood_evals(r) for r in runs)))
-            + _num_td(wall_text(_median(wall_s(r) for r in runs)))
+            + _wall_td(_median(wall_s(r) for r in runs), "median wall time")
             + "</tr>"
         )
     files = sorted({shards.get(r.get("id")) for r in v.runs} - {None})
@@ -731,7 +790,8 @@ def detail_page(p: Problem, status_html: str) -> str:
     return (
         f'<article class="detail-page" data-view="problem" data-instance="{e(p.instance)}" '
         f'data-problem="{e(p.id)}" data-title="{e(title)}" hidden>'
-        '<a class="back-link" data-detail-link data-back href="#evidence">← Inference Results</a>'
+        f'<a class="back-link" data-detail-link data-back href="#{section_id(p.fields["project"])}">'
+        "← Inference Results</a>"
         f"<h1>{e(title)}</h1><p class='muted'>{e(meta)}</p>"
         + status_html
         + '<h3 class="detail-heading">Every sampler on this problem</h3>'
@@ -758,7 +818,7 @@ def detail_pages(views, status_of) -> str:
 
 def markdown(views) -> list[str]:
     lines = [
-        "| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (s) | s/eval | Accuracy | Accepted |",
+        "| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (h) | s/eval | Accuracy | Accepted |",
         "|---|---|---|---:|---:|---:|---:|---|---|",
     ]
     notes = []

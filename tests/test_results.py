@@ -1,6 +1,7 @@
 """The Inference Results table: problems, baseline + best rows, no inlined record JSON."""
 
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -155,7 +156,36 @@ def test_warm_start_total_names_the_provider_on_the_run_row(lens):
     r["warm_start"] = {"provider": "nautilus"}
     r["provider_wall_s"] = 1076.469658
     detail = results.detail_pages([lens], lambda s: "")
-    assert "1150.1580484 (incl. nautilus warm-start provider 1076.469658)" in detail
+    assert "0.32 (incl. nautilus warm-start provider 0.30)" in detail
+    assert 'title="1150.1580484 s (incl. nautilus warm-start provider 1076.469658 s)"' in detail
+
+
+def test_wall_time_is_in_hours_with_exact_seconds_on_hover(lens):
+    assert results.UNITS["Wall time"] == "h"
+    assert [results.wall_text(v) for v in (387, 2900, 28.8, None)] == ["0.11", "0.81", "0.01", "—"]
+    page = results.table_html([lens])
+    assert '<span class="th-unit">(h)</span>' in page
+    assert 'title="110.0 s; median fit-call wall time (total_s)">0.03</td>' in page
+    assert "Wall time (h)" in "\n".join(results.markdown([lens]))
+
+
+def test_one_collapsible_section_per_project_with_scoped_selectors(lens, registry_file, fake_mind):
+    fit = view(registry_file, fake_mind, "lens_summary_v2.json")
+    fit.instance = replace(fit.instance, instance="fit", repo="autofit_inference")
+    fit.doc = deepcopy(lens.doc)
+    page = results.table_html([lens, fit])
+    assert page.count('<details class="project-group"') == 2
+    assert (
+        '<details class="project-group" id="results-pyautolens" data-project="PyAutoLens">' in page
+    )
+    assert '<details class="project-group" id="results-pyautofit" data-project="PyAutoFit">' in page
+    assert page.count("data-results") == 2 and page.count('data-id="tally"') == 2
+    assert 'data-filter="project"' not in page
+    assert 'id="results-pyautolens-dataset"' in page and 'id="results-pyautofit-dataset"' in page
+    lens_part, fit_part = page.split('id="results-pyautofit"')
+    assert 'id="lens"' in lens_part and 'id="fit"' in fit_part
+    detail = results.detail_pages([lens, fit], lambda s: "")
+    assert 'href="#results-pyautolens"' in detail and 'href="#results-pyautofit"' in detail
 
 
 def test_markdown_table_bolds_the_best_row(lens):

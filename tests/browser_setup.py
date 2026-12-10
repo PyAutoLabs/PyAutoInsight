@@ -63,7 +63,10 @@ def main():
         assert page.locator("#inference-home").is_visible()
         assert not page.locator("#inference-pages").is_visible()
         page.locator("h2#evidence").locator("xpath=ancestor::details[1]").evaluate("e=>e.open=true")
-        table = page.locator("[data-results]")
+        group = page.locator("details.project-group#results-pyautolens")
+        assert group.get_attribute("open") is None
+        group.locator("> summary").click()
+        table = group.locator("[data-results]")
         assert table.locator("tbody[data-problem]:not([hidden])").count() == 2
         assert table.locator('[data-id="tally"]').inner_text() == "2 problems"
         # One problem per instrument: the instrument column is shown, then folds.
@@ -86,8 +89,11 @@ def main():
         page.go_back()
         assert page.locator("#inference-home").is_visible()
         page.go_forward()
+        page.locator("#inference-home details.project-group").evaluate("e=>e.open=false")
         active.locator("a.back-link").click()
         assert page.locator("#inference-home").is_visible()
+        assert page.url.endswith("#results-pyautolens")
+        page.wait_for_selector("details.project-group#results-pyautolens[open]")
         page.goto(path.as_uri() + "?view=problem&instance=lens&problem=missing")
         assert page.locator("#inference-home").is_visible()
         assert "not in the captured evidence" in page.locator("#setup-route-status").inner_text()
@@ -117,6 +123,7 @@ def main():
         fallback.goto(path.as_uri())
         assert not fallback.locator("#inference-pages").is_visible()
         assert fallback.locator("[data-results] table").count() == 1
+        assert fallback.locator("details.project-group").count() == 1
         with patch(
             "insight.decisions.load",
             return_value=[
