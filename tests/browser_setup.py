@@ -76,6 +76,9 @@ def main():
         assert not table.locator('thead th[data-col="instrument"]').is_visible()
         assert "euclid instrument" in table.locator('[data-id="constant-caption"]').inner_text()
         table.locator('select[data-filter="instrument"]').select_option("")
+        bar = table.locator("td.wall .wall-bar").first
+        assert bar.is_visible() and 0 < bar.bounding_box()["width"] <= 60
+        assert table.locator("td.wall .wall-track").first.get_attribute("aria-hidden") == "true"
         best = table.locator('tbody[data-problem="imaging/delaunay/hst"] tr[data-class="optimal"]')
         assert best.count() == 1 and "smc" in best.inner_text()
         assert "zeus" not in table.inner_text()

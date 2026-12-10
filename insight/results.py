@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import math
 import re
 import statistics
 from urllib.parse import quote, urlencode
@@ -31,6 +32,7 @@ from insight import ORGAN_ROOT, summary
 BASELINE = "nautilus"
 TRUTH_SIGMA = 3.0
 PER_RUN_LIMIT = 30  # variants with more runs get a per-data-seed summary instead
+BAR_FLOOR = 6.0  # % of the bar track the table's fastest wall time fills
 # Problem attributes: each is a filter and a data-* attribute on the problem's rows.
 # The project is not a filter: each project has its own collapsible section.
 FILTERS = (
@@ -427,13 +429,56 @@ def _num_td(text, title="") -> str:
     return f'<td class="num"{tip}>{e(text)}</td>'
 
 
-def _wall_td(value, note="") -> str:
-    """Hours in the cell, the exact seconds in its title."""
-    title = "; ".join(t for t in (seconds_text(value) if value is not None else "", note) if t)
-    return _num_td(wall_text(value), title)
+def wall_scale(values):
+    """``(min, max)`` of a table's positive wall times (seconds), or None when it has none."""
+    values = [v for v in values if _num(v) and v > 0]
+    return (min(values), max(values)) if values else None
 
 
-def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
+def bar_width(value, scale):
+    """Bar width in % of the track: log10 position from the table's min to its max.
+
+    The minimum fills ``BAR_FLOOR`` %, the maximum 100 %; no value, no bar (None).
+    """
+    if scale is None or not _num(value):
+        return None
+    lo, hi = scale
+    if value <= lo or hi <= lo:
+        return 100.0 if hi <= lo and value > 0 else BAR_FLOOR
+    t = min(1.0, (math.log10(value) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)))
+    return round(BAR_FLOOR + (100.0 - BAR_FLOOR) * t, 1)
+
+
+def bar_caption(scale) -> str:
+    """One muted line naming a table's bar scale, in hours with the exact seconds."""
+    if scale is None:
+        return ""
+    lo, hi = scale
+    return (
+        f'<p class="bar-caption muted">Bars: log scale of wall time, {wall_text(lo)} h '
+        f"({seconds_text(lo)}) to {wall_text(hi)} h ({seconds_text(hi)}).</p>"
+    )
+
+
+def _wall_td(value, note="", scale=None, text=None, title=None) -> str:
+    """Hours in the cell (or ``text``), a log-scale bar beside it, the exact seconds in its title.
+
+    The bar is decorative (aria-hidden): screen readers get the number.
+    """
+    if title is None:
+        title = "; ".join(t for t in (seconds_text(value) if _num(value) else "", note) if t)
+    shown = wall_text(value) if text is None else text
+    width = bar_width(value, scale)
+    if width is None:
+        return _num_td(shown, title)
+    tip = f' title="{e(title)}"' if title else ""
+    return (
+        f'<td class="num wall"{tip}><span class="wall-track" aria-hidden="true">'
+        f'<span class="wall-bar" style="width:{width}%"></span></span>{e(shown)}</td>'
+    )
+
+
+def variant_cells(p: Problem, v: Variant, constants, fold=True, scale=None) -> str:
     cells = []
     for key in ("dataset", "model", "instrument"):
         if fold:
@@ -445,7 +490,7 @@ def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
     )
     cells.append(_num_td(len(v.runs), f"{v.completed} completed"))
     cells.append(_num_td(evals_text(v.evals), "median likelihood evaluations"))
-    cells.append(_wall_td(v.wall, "median fit-call wall time (total_s)"))
+    cells.append(_wall_td(v.wall, "median fit-call wall time (total_s)", scale))
     cells.append(_num_td(per_eval_text(v.per_eval), "median of wall time / likelihood evals"))
     cells.append(f"<td>{e(v.accuracy_text)}</td>")
     cells.append(f'<td title="{v.unknown} with acceptance unknown">{e(v.accepted_text)}</td>')
@@ -482,7 +527,7 @@ def _attrs(p: Problem) -> str:
     )
 
 
-def problem_body(p: Problem, constants) -> str:
+def problem_body(p: Problem, constants, scale=None) -> str:
     ncols = 12
     others = len(p.variants) - len(p.shown)
     head = (
@@ -495,7 +540,7 @@ def problem_body(p: Problem, constants) -> str:
         cls = ' data-class="optimal"' if v is p.best else ""
         role = "baseline" if v is p.baseline else "alternative"
         rows.append(
-            f'<tr data-row data-role="{role}"{cls}>{variant_cells(p, v, constants)}{open_cell(p)}</tr>'
+            f'<tr data-row data-role="{role}"{cls}>{variant_cells(p, v, constants, scale=scale)}{open_cell(p)}</tr>'
         )
     if p.alternative is None:
         unknown = sum(1 for v in p.variants if v.sampler != BASELINE and v.unknown == len(v.runs))
@@ -581,6 +626,7 @@ def project_section(label, instances, problem_list, notes) -> str:
     slug = project_slug(label)
     constants = constant_columns(problem_list)
     caption = caption_text(constants)
+    scale = wall_scale(v.wall for p in problem_list for v in p.shown)
     anchors = "".join(f'<span class="anchor" id="{e(i)}"></span>' for i in instances)
     n = len(problem_list)
     body = (
@@ -592,8 +638,9 @@ def project_section(label, instances, problem_list, notes) -> str:
         + f'<p class="constant-caption" data-id="constant-caption"{"" if caption else " hidden"}>{e(caption)}</p>'
         + '<div class="tablewrap"><table class="results-table">'
         + _head(constants)
-        + "".join(problem_body(p, constants) for p in problem_list)
+        + "".join(problem_body(p, constants, scale) for p in problem_list)
         + "</table></div>"
+        + bar_caption(scale)
         + f'<p class="empty" data-id="no-rows"{" hidden" if problem_list else ""}>'
         "No comparison problem matches this selection.</p>" + coverage_html(notes) + "</section>"
     )
@@ -677,6 +724,7 @@ def run_table(p: Problem, v: Variant, shards) -> str:
         )
         + "<th>Accuracy</th><th>Acceptance</th><th>Evidence</th></tr></thead>"
     )
+    scale = wall_scale(wall_s(r) for r in v.runs)
     rows = []
     for r in sorted(
         v.runs,
@@ -687,18 +735,23 @@ def run_table(p: Problem, v: Variant, shards) -> str:
         rows.append(
             f"<tr><td>{e(_seed(r))}</td><td>{e((r.get('execution') or {}).get('status'))}</td>"
             + _num_td(evals_text(n))
-            + _num_td(total_text(r), total_title(r))
+            + _wall_td(w, scale=scale, text=total_text(r), title=total_title(r))
             + _num_td(per_eval_text(w / n if w is not None and n else None))
             + f"<td>{e(accuracy(truth_offset(r), log_evidence(r)))}</td>"
             f"<td>{e(acceptance(r))}</td><td>{_blob(p.snapshot, path, 'record')}</td></tr>"
         )
-    return f'<div class="tablewrap"><table class="results-table runs">{head}<tbody>{"".join(rows)}</tbody></table></div>'
+    return (
+        f'<div class="tablewrap"><table class="results-table runs">{head}<tbody>{"".join(rows)}'
+        f"</tbody></table></div>{bar_caption(scale)}"
+    )
 
 
 def data_seed_table(p: Problem, v: Variant, shards) -> str:
     by_seed: dict = {}
     for r in v.runs:
         by_seed.setdefault((r.get("configuration") or {}).get("data_seed"), []).append(r)
+    walls = {seed: _median(wall_s(r) for r in runs) for seed, runs in by_seed.items()}
+    scale = wall_scale(walls.values())
     rows = []
     for seed, runs in sorted(by_seed.items(), key=lambda kv: str(kv[0])):
         acc = sum(acceptance(r) == "accepted" for r in runs)
@@ -707,7 +760,7 @@ def data_seed_table(p: Problem, v: Variant, shards) -> str:
             + _num_td(len(runs))
             + f"<td>{acc}/{len(runs)}</td>"
             + _num_td(evals_text(_median(likelihood_evals(r) for r in runs)))
-            + _wall_td(_median(wall_s(r) for r in runs), "median wall time")
+            + _wall_td(walls[seed], "median wall time", scale)
             + "</tr>"
         )
     files = sorted({shards.get(r.get("id")) for r in v.runs} - {None})
@@ -719,6 +772,7 @@ def data_seed_table(p: Problem, v: Variant, shards) -> str:
         + f"<th class='num'>{head_label('Runs')}</th><th>Accepted</th>"
         + f"<th class='num'>{head_label('Likelihood evals')}</th><th class='num'>{head_label('Wall time')}</th>"
         + f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        + bar_caption(scale)
     )
 
 
@@ -765,8 +819,10 @@ def detail_page(p: Problem, status_html: str) -> str:
     meta = " · ".join(
         f"{k} {p.fields[k]}" for k in ("dataset", "model", "instrument") if p.fields[k] is not None
     )
+    scale = wall_scale(v.wall for v in p.variants)
     every = "".join(
-        f"<tr{' data-class=optimal' if v is p.best else ''}>{variant_cells(p, v, {}, fold=False)}</tr>"
+        f"<tr{' data-class=optimal' if v is p.best else ''}>"
+        f"{variant_cells(p, v, {}, fold=False, scale=scale)}</tr>"
         for v in p.variants
     )
     head = (
@@ -796,6 +852,7 @@ def detail_page(p: Problem, status_html: str) -> str:
         + status_html
         + '<h3 class="detail-heading">Every sampler on this problem</h3>'
         + f'<div class="tablewrap"><table class="results-table">{head}<tbody>{every}</tbody></table></div>'
+        + bar_caption(scale)
         + figures_html(p)
         + '<h3 class="detail-heading">Per-seed breakdown</h3>'
         + breakdown

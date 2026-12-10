@@ -165,7 +165,11 @@ def test_wall_time_is_in_hours_with_exact_seconds_on_hover(lens):
     assert [results.wall_text(v) for v in (387, 2900, 28.8, None)] == ["0.11", "0.81", "0.01", "—"]
     page = results.table_html([lens])
     assert '<span class="th-unit">(h)</span>' in page
-    assert 'title="110.0 s; median fit-call wall time (total_s)">0.03</td>' in page
+    assert (
+        '<td class="num wall" title="110.0 s; median fit-call wall time (total_s)">'
+        '<span class="wall-track" aria-hidden="true"><span class="wall-bar" style="width:100.0%">'
+        "</span></span>0.03</td>"
+    ) in page
     assert "Wall time (h)" in "\n".join(results.markdown([lens]))
 
 
@@ -229,3 +233,28 @@ def test_assets_route_problems_and_copy_use_live_editable_value():
     assert "view === 'problem'" in js
     assert '[data-class="optimal"]' in css and "[hidden]" in css
     assert Path(results.ORGAN_ROOT / "sampler_candidates.json").exists()
+
+
+def test_wall_bar_width_is_the_log_position_between_the_table_min_and_max():
+    scale = (10.0, 1000.0)
+    assert results.bar_width(10.0, scale) == results.BAR_FLOOR
+    assert results.bar_width(1000.0, scale) == 100.0
+    midpoint = results.BAR_FLOOR + (100.0 - results.BAR_FLOOR) / 2
+    assert results.bar_width(100.0, scale) == midpoint  # 10^2: halfway in log space
+    assert results.bar_width(None, scale) is None and results.bar_width(50.0, None) is None
+    assert results.wall_scale([None, 0, 25.0, 110.0]) == (25.0, 110.0)
+    assert results.wall_scale([None]) is None
+
+
+def test_missing_wall_time_has_no_bar_and_sections_name_the_bar_range(lens):
+    lens.doc["records"][-1]["timings"]["total_s"] = None  # emcee: no wall time
+    assert 'class="wall-bar"' not in results._wall_td(None, scale=(1.0, 10.0))
+    page = results.table_html([lens])
+    # Shown rows: nautilus (median 110 s) and smc (median 25 s).
+    assert "Bars: log scale of wall time, 0.01 h (25.0 s) to 0.03 h (110.0 s)." in page
+    assert 'style="width:6.0%"' in page and 'style="width:100.0%"' in page
+    detail = results.detail_pages([lens], lambda s: "")
+    emcee = detail.split("<td>emcee</td>", 1)[1].split("</tr>", 1)[0]
+    assert "wall-bar" not in emcee and ">—</td>" in emcee
+    assert 'aria-hidden="true"' in detail
+    assert "Wall time (h)" in "\n".join(results.markdown([lens]))
