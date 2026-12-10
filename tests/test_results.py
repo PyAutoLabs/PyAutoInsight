@@ -157,7 +157,8 @@ def test_warm_start_total_names_the_provider_on_the_run_row(lens):
     r["provider_wall_s"] = 1076.469658
     detail = results.detail_pages([lens], lambda s: "")
     assert "0.32 (incl. nautilus warm-start provider 0.30)" in detail
-    assert 'title="1150.1580484 s (incl. nautilus warm-start provider 1076.469658 s)"' in detail
+    assert "1,150.2 s (incl. nautilus warm-start provider 1,076.5 s)" in detail
+    assert "1150.158" not in detail and "1076.469" not in detail
 
 
 def test_wall_time_is_in_hours_with_exact_seconds_on_hover(lens):
@@ -166,9 +167,9 @@ def test_wall_time_is_in_hours_with_exact_seconds_on_hover(lens):
     page = results.table_html([lens])
     assert '<span class="th-unit">(h)</span>' in page
     assert (
-        '<td class="num wall" title="110.0 s; median fit-call wall time (total_s)">'
-        '<span class="wall-track" aria-hidden="true"><span class="wall-bar" style="width:100.0%">'
-        "</span></span>0.03</td>"
+        '<td class="num wall" title="110.0 s; 4.4× the fastest in this problem; '
+        'median fit-call wall time (total_s)"><span class="wall-track" aria-hidden="true">'
+        '<span class="wall-bar" data-level="warn" style="width:66.5%"></span></span>0.03</td>'
     ) in page
     assert "Wall time (h)" in "\n".join(results.markdown([lens]))
 
@@ -235,24 +236,40 @@ def test_assets_route_problems_and_copy_use_live_editable_value():
     assert Path(results.ORGAN_ROOT / "sampler_candidates.json").exists()
 
 
-def test_wall_bar_width_is_the_log_position_between_the_table_min_and_max():
-    scale = (10.0, 1000.0)
-    assert results.bar_width(10.0, scale) == results.BAR_FLOOR
-    assert results.bar_width(1000.0, scale) == 100.0
-    midpoint = results.BAR_FLOOR + (100.0 - results.BAR_FLOOR) / 2
-    assert results.bar_width(100.0, scale) == midpoint  # 10^2: halfway in log space
-    assert results.bar_width(None, scale) is None and results.bar_width(50.0, None) is None
-    assert results.wall_scale([None, 0, 25.0, 110.0]) == (25.0, 110.0)
-    assert results.wall_scale([None]) is None
+def test_wall_bar_width_is_the_log_ratio_from_1x_to_a_10x_cap():
+    floor = results.BAR_FLOOR
+    assert results.bar_width(1.0) == floor
+    assert results.bar_width(10**0.5) == floor + (100.0 - floor) / 2  # ~3.16x: halfway
+    assert results.bar_width(10.0) == 100.0
+    assert results.bar_width(25.0) == 100.0  # capped
 
 
-def test_missing_wall_time_has_no_bar_and_sections_name_the_bar_range(lens):
-    lens.doc["records"][-1]["timings"]["total_s"] = None  # emcee: no wall time
-    assert 'class="wall-bar"' not in results._wall_td(None, scale=(1.0, 10.0))
+def test_wall_bar_colour_thresholds():
+    levels = [results.bar_level(r) for r in (1.0, 1.99, 2.0, 9.99, 10.0, 25.0)]
+    assert levels == ["ok", "ok", "warn", "warn", "bad", "bad"]
+
+
+def test_wall_bar_reference_is_the_fastest_comparable_value(lens):
+    assert results.fastest([None, 0, 25.0, 110.0]) == 25.0 and results.fastest([None]) is None
+    assert results.ratio(110.0, 25.0) == 4.4
+    assert results.ratio(None, 25.0) is None and results.ratio(5.0, None) is None
     page = results.table_html([lens])
-    # Shown rows: nautilus (median 110 s) and smc (median 25 s).
-    assert "Bars: log scale of wall time, 0.01 h (25.0 s) to 0.03 h (110.0 s)." in page
-    assert 'style="width:6.0%"' in page and 'style="width:100.0%"' in page
+    # Shown rows: nautilus (median 110 s) and smc (median 25 s), the reference.
+    assert "25.0 s; 1.0× the fastest in this problem" in page
+    assert 'data-level="ok" style="width:6.0%"' in page
+    assert "Bars: time relative to the fastest row of the same problem (log scale" in page
+    detail = results.detail_pages([lens], lambda s: "")
+    # Every sampler: emcee (1 s) is the fastest variant; zeus (5 s) is 5.0x it.
+    assert "1.0 s; 1.0× the fastest in this problem" in detail
+    assert "5.0 s; 5.0× the fastest in this problem" in detail
+    assert "the fastest sampler variant on this problem" in detail
+    # Per-run: nautilus runs 100 s and 120 s -> the 120 s run is 1.2x its variant's fastest.
+    assert "120.0 s; 1.2× the fastest run of this variant" in detail
+
+
+def test_missing_wall_time_has_no_bar(lens):
+    lens.doc["records"][-1]["timings"]["total_s"] = None  # emcee: no wall time
+    assert 'class="wall-bar"' not in results._wall_td(None, reference=1.0)
     detail = results.detail_pages([lens], lambda s: "")
     emcee = detail.split("<td>emcee</td>", 1)[1].split("</tr>", 1)[0]
     assert "wall-bar" not in emcee and ">—</td>" in emcee

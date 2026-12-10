@@ -78,6 +78,8 @@ def main():
         table.locator('select[data-filter="instrument"]').select_option("")
         bar = table.locator("td.wall .wall-bar").first
         assert bar.is_visible() and 0 < bar.bounding_box()["width"] <= 60
+        assert bar.get_attribute("data-level") in ("ok", "warn", "bad")
+        assert bar.evaluate("e=>getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
         assert table.locator("td.wall .wall-track").first.get_attribute("aria-hidden") == "true"
         best = table.locator('tbody[data-problem="imaging/delaunay/hst"] tr[data-class="optimal"]')
         assert best.count() == 1 and "smc" in best.inner_text()
