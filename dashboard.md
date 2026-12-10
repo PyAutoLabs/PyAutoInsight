@@ -64,30 +64,28 @@ Last check-in: 2026-10-18T17:00:00Z.
 
 <!-- insight:instance name=lens receipt=854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935 outcome=ok shown=854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935 -->
 ### autolens_inference
-Integrity: ok. Freshness: freshness policy unspecified · evidence time unknown. Qualification: 0/835 accepted by producer.
 Capture source branch: main; revision: 854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935; fetched 2026-12-07T10:02:52Z; latest attempt 2026-12-07T10:02:52Z.
 
 <!-- insight:instance name=fit receipt=91769899d9191c220f5a11ee6e83b16ab4bfd273 outcome=ok shown=91769899d9191c220f5a11ee6e83b16ab4bfd273 -->
 ### autofit_inference
-Integrity: ok. Freshness: freshness policy unspecified · evidence 2026-10-15T16:38:44Z. Qualification: 5129/12973 accepted by producer.
 Capture source branch: main; revision: 91769899d9191c220f5a11ee6e83b16ab4bfd273; fetched 2026-11-23T13:47:39Z; latest attempt 2026-11-23T13:47:39Z.
 
 ### Comparison problems
 
-| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (s) | s/eval | Accuracy | Accepted |
+| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (h) | s/eval | Accuracy | Accepted |
 |---|---|---|---:|---:|---:|---:|---|---|
-| PyAutoLens / HST MGE multi-galaxy hard (N=40) search | nautilus · live150 (baseline) | hpc_a100 · jax_gpu | 1 | 293,800 | 3,019.2 | 0.0103 | ln Z -479,257.63 | unknown |
+| PyAutoLens / HST MGE multi-galaxy hard (N=40) search | nautilus · live150 (baseline) | hpc_a100 · jax_gpu | 1 | 293,800 | 0.84 | 0.0103 | ln Z -479,257.63 | unknown |
 | PyAutoLens / HST MGE multi-galaxy hard (N=40) search | no other sampler with an accepted answer |  |  |  |  |  |  |  |
-| **PyAutoLens / Simple point source** | **nautilus (baseline)** | **hpc_a100 · jax_cpu** | **5** | **4,800** | **62.8** | **0.0129** | **0.71σ max offset** | **5/5** |
+| **PyAutoLens / Simple point source** | **nautilus (baseline)** | **hpc_a100 · jax_cpu** | **5** | **4,800** | **0.02** | **0.0129** | **0.71σ max offset** | **5/5** |
 | PyAutoLens / Simple point source | no other sampler with an accepted answer |  |  |  |  |  |  |  |
-| PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2) | nautilus · n_live_100 (baseline) | ral · jax_cpu | 250 | 19,150 | 252.9 | 0.013 | ln Z 127.49 | 250/250 |
-| **PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2)** | **multi_start_prodigy · starts_48_steps_300** | **ral · jax_cpu** | **250** | **—** | **11.4** | **—** | **—** | **152/250** |
-| **PyAutoFit / gaussian_x3_blend · numpy (gaussian_x3@2)** | **nautilus · n_live_100 (baseline)** | **ral · numpy** | **250** | **19,150** | **247.1** | **0.0129** | **ln Z 127.49** | **250/250** |
+| PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2) | nautilus · n_live_100 (baseline) | ral · jax_cpu | 250 | 19,150 | 0.07 | 0.013 | ln Z 127.49 | 250/250 |
+| **PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2)** | **multi_start_prodigy · starts_48_steps_300** | **ral · jax_cpu** | **250** | **—** | **0.00** | **—** | **—** | **152/250** |
+| **PyAutoFit / gaussian_x3_blend · numpy (gaussian_x3@2)** | **nautilus · n_live_100 (baseline)** | **ral · numpy** | **250** | **19,150** | **0.07** | **0.0129** | **ln Z 127.49** | **250/250** |
 | PyAutoFit / gaussian_x3_blend · numpy (gaussian_x3@2) | no other sampler with an accepted answer |  |  |  |  |  |  |  |
-| PyAutoFit / gaussian_x3_separated · jax_cpu (gaussian_x3@2) | nautilus · n_live_200 (baseline) | ral · jax_cpu | 250 | 29,900 | 293.7 | 0.00984 | ln Z 123.02 | 250/250 |
-| **PyAutoFit / gaussian_x3_separated · jax_cpu (gaussian_x3@2)** | **multi_start_prodigy · starts_48_steps_300** | **ral · jax_cpu** | **250** | **—** | **8.8** | **—** | **—** | **250/250** |
-| PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2) | nautilus · n_live_200 (baseline) | ral · numpy | 250 | 29,900 | 298.9 | 0.00995 | ln Z 123.02 | 250/250 |
-| **PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2)** | **dynesty_dynamic** | **ral · numpy** | **250** | **201,780** | **83.2** | **0.000413** | **ln Z 123.62** | **145/250** |
+| PyAutoFit / gaussian_x3_separated · jax_cpu (gaussian_x3@2) | nautilus · n_live_200 (baseline) | ral · jax_cpu | 250 | 29,900 | 0.08 | 0.00984 | ln Z 123.02 | 250/250 |
+| **PyAutoFit / gaussian_x3_separated · jax_cpu (gaussian_x3@2)** | **multi_start_prodigy · starts_48_steps_300** | **ral · jax_cpu** | **250** | **—** | **0.00** | **—** | **—** | **250/250** |
+| PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2) | nautilus · n_live_200 (baseline) | ral · numpy | 250 | 29,900 | 0.08 | 0.00995 | ln Z 123.02 | 250/250 |
+| **PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2)** | **dynesty_dynamic** | **ral · numpy** | **250** | **201,780** | **0.02** | **0.000413** | **ln Z 123.62** | **145/250** |
 
 PyAutoLens: 18 setups have Nautilus only; awaiting fixed-stage problems (phase 2).
 
