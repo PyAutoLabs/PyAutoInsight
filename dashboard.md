@@ -1,11 +1,11 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:f8d149a61da3755cf6c6cc4e5f45e4e13aecd2896ec91a79f66a2593fceed382 -->
+<!-- insight-inputs:77e7e93d2fdb5331f864951051b2bb66978abb2505f16dbde90edba2136fe59c -->
 
 | Where | Count |
 |---|---:|
 | [Projects](#evidence) | 2 |
-| [Records](#evidence) | 13808 |
+| [Records](#evidence) | 13856 |
 | [Comparisons](#evidence) | 0 |
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
@@ -62,9 +62,9 @@ Last check-in: 2026-10-18T17:00:00Z.
 ## Inference Results
 
 
-<!-- insight:instance name=lens receipt=854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935 outcome=ok shown=854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935 -->
+<!-- insight:instance name=lens receipt=de67083fccac52c16743ed250d6b1767fcd5013b outcome=ok shown=de67083fccac52c16743ed250d6b1767fcd5013b -->
 ### autolens_inference
-Capture source branch: main; revision: 854e6f28ca4a534c41fe1b471d9dbfcf2a9a5935; fetched 2026-12-07T10:02:52Z; latest attempt 2026-12-07T10:02:52Z.
+Capture source branch: main; revision: de67083fccac52c16743ed250d6b1767fcd5013b; fetched 2026-12-10T14:44:06Z; latest attempt 2026-12-10T14:44:06Z.
 
 <!-- insight:instance name=fit receipt=91769899d9191c220f5a11ee6e83b16ab4bfd273 outcome=ok shown=91769899d9191c220f5a11ee6e83b16ab4bfd273 -->
 ### autofit_inference
@@ -74,10 +74,26 @@ Capture source branch: main; revision: 91769899d9191c220f5a11ee6e83b16ab4bfd273;
 
 | Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (h) | s/eval | Accuracy | Accepted |
 |---|---|---|---:|---:|---:|---:|---|---|
+| **PyAutoLens / Simple cluster, image plane** | **nautilus · live100 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **21,300** | **0.27** | **0.0436** | **3.64σ max offset** | **3/3** |
+| PyAutoLens / Simple cluster, image plane | nss · live200 | hpc_a100 · jax_gpu | 3 | 91,702 | 0.45 | 0.0183 | 3.59σ max offset | 3/3 |
+| PyAutoLens / Simple cluster, source plane | nautilus · live100 (baseline) | hpc_a100 · jax_gpu | 3 | 21,650 | 0.13 | 0.0225 | 6.67σ max offset | 3/3 |
+| **PyAutoLens / Simple cluster, source plane** | **nss · live200** | **hpc_a100 · jax_gpu** | **3** | **91,783** | **0.11** | **0.00443** | **3.08σ max offset** | **3/3** |
+| **PyAutoLens / Euclid MGE group SLaM** | **nautilus · live150 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **47,560** | **0.23** | **0.0175** | **2.00σ max offset** | **3/3** |
+| PyAutoLens / Euclid MGE group SLaM | nss · live200 | hpc_a100 · jax_gpu | 3 | 193,994 | 0.31 | 0.00554 | 2.08σ max offset | 3/3 |
+| **PyAutoLens / HST MGE SLaM** | **nautilus · live150 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **45,440** | **0.16** | **0.0137** | **1.24σ max offset** | **3/3** |
+| PyAutoLens / HST MGE SLaM | nss · live200 | hpc_a100 · jax_gpu | 3 | 218,990 | 0.24 | 0.0041 | 1.27σ max offset | 3/3 |
+| **PyAutoLens / SMA MGE SLaM** | **nautilus · live150 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **4,340** | **0.03** | **0.0279** | **1.90σ max offset** | **3/3** |
+| PyAutoLens / SMA MGE SLaM | nss · live200 | hpc_a100 · jax_gpu | 3 | 22,613 | 0.07 | 0.0104 | 1.88σ max offset | 3/3 |
+| PyAutoLens / HST MGE multi-galaxy SLaM | nautilus · live250 (baseline) | hpc_a100 · jax_gpu | 3 | 137,460 | 0.81 | 0.0211 | 3.70σ max offset | 3/3 |
+| **PyAutoLens / HST MGE multi-galaxy SLaM** | **nss · live200** | **hpc_a100 · jax_gpu** | **3** | **342,514** | **0.48** | **0.00504** | **3.38σ max offset** | **3/3** |
 | PyAutoLens / HST MGE multi-galaxy hard (N=40) search | nautilus · live150 (baseline) | hpc_a100 · jax_gpu | 1 | 293,800 | 0.84 | 0.0103 | ln Z -479,257.63 | unknown |
 | PyAutoLens / HST MGE multi-galaxy hard (N=40) search | no other sampler with an accepted answer |  |  |  |  |  |  |  |
+| **PyAutoLens / Simple point source, image plane** | **nautilus · live100 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **5,000** | **0.03** | **0.024** | **0.35σ max offset** | **3/3** |
+| PyAutoLens / Simple point source, image plane | nss · live200 | hpc_a100 · jax_gpu | 3 | 66,598 | 0.05 | 0.00264 | 0.42σ max offset | 3/3 |
 | **PyAutoLens / Simple point source** | **nautilus (baseline)** | **hpc_a100 · jax_cpu** | **5** | **4,800** | **0.02** | **0.0129** | **0.71σ max offset** | **5/5** |
 | PyAutoLens / Simple point source | no other sampler with an accepted answer |  |  |  |  |  |  |  |
+| **PyAutoLens / Simple weak lensing, isothermal** | **nautilus · live100 (baseline)** | **hpc_a100 · jax_gpu** | **3** | **2,500** | **0.01** | **0.0115** | **1.03σ max offset** | **3/3** |
+| PyAutoLens / Simple weak lensing, isothermal | nss · live200 | hpc_a100 · jax_gpu | 3 | 29,537 | 0.02 | 0.00201 | 1.01σ max offset | 3/3 |
 | PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2) | nautilus · n_live_100 (baseline) | ral · jax_cpu | 250 | 19,150 | 0.07 | 0.013 | ln Z 127.49 | 250/250 |
 | **PyAutoFit / gaussian_x3_blend · jax_cpu (gaussian_x3@2)** | **multi_start_prodigy · starts_48_steps_300** | **ral · jax_cpu** | **250** | **—** | **0.00** | **—** | **—** | **152/250** |
 | **PyAutoFit / gaussian_x3_blend · numpy (gaussian_x3@2)** | **nautilus · n_live_100 (baseline)** | **ral · numpy** | **250** | **19,150** | **0.07** | **0.0129** | **ln Z 127.49** | **250/250** |
@@ -87,7 +103,7 @@ Capture source branch: main; revision: 91769899d9191c220f5a11ee6e83b16ab4bfd273;
 | PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2) | nautilus · n_live_200 (baseline) | ral · numpy | 250 | 29,900 | 0.08 | 0.00995 | ln Z 123.02 | 250/250 |
 | **PyAutoFit / gaussian_x3_separated · numpy (gaussian_x3@2)** | **dynesty_dynamic** | **ral · numpy** | **250** | **201,780** | **0.02** | **0.000413** | **ln Z 123.62** | **145/250** |
 
-PyAutoLens: 18 setups have Nautilus only; awaiting fixed-stage problems (phase 2).
+PyAutoLens: 10 setups have Nautilus only; awaiting fixed-stage problems (phase 2).
 
 
 <!-- decision-history:ea457cc1e93b234e71ba912e59e2cd8feaef29a9781a0b1e265b4c004f04d0bd -->
