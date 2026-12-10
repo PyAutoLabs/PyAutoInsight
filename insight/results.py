@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import math
 import re
 import statistics
 from urllib.parse import quote, urlencode
@@ -31,9 +32,15 @@ from insight import ORGAN_ROOT, summary
 BASELINE = "nautilus"
 TRUTH_SIGMA = 3.0
 PER_RUN_LIMIT = 30  # variants with more runs get a per-data-seed summary instead
+# Wall-time bars show the slowdown against the fastest comparable value: log scale
+# from 1x (a short stub) to RATIO_CAP x (full track); green under 2x, yellow under
+# RATIO_CAP x, red at RATIO_CAP x or slower.
+BAR_FLOOR = 6.0  # % of the track a 1x (fastest) bar fills
+RATIO_CAP = 10.0
+RATIO_WARN = 2.0
 # Problem attributes: each is a filter and a data-* attribute on the problem's rows.
+# The project is not a filter: each project has its own collapsible section.
 FILTERS = (
-    ("project", "Project"),
     ("dataset", "Dataset"),
     ("model", "Model"),
     ("instrument", "Instrument"),
@@ -45,7 +52,7 @@ FOLDABLE = (
     ("instrument", "Instrument", "{} instrument"),
     ("hardware", "Hardware", "{} hardware"),
 )
-UNITS = {"Likelihood evals": "evals", "Wall time": "s", "s/eval": "s / eval", "Runs": "seeds"}
+UNITS = {"Likelihood evals": "evals", "Wall time": "h", "s/eval": "s / eval", "Runs": "seeds"}
 PROJECTS = {"autolens_inference": "PyAutoLens", "autofit_inference": "PyAutoFit"}
 
 
@@ -64,6 +71,15 @@ def _median(values):
 
 def project_label(snapshot) -> str:
     return PROJECTS.get(snapshot.instance.repo, snapshot.instance.repo)
+
+
+def project_slug(label: str) -> str:
+    """PyAutoPulse's section slug: ``PyAutoLens`` -> ``pyautolens``."""
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
+
+def section_id(label: str) -> str:
+    return f"results-{project_slug(label)}"
 
 
 # ------------------------------------------------------------- record fields ---
@@ -342,9 +358,12 @@ def problems(snapshot):
 
 
 def wall_text(value) -> str:
-    if value is None:
-        return "—"
-    return f"{value:,.1f}" if value < 1e5 else f"{value:,.0f}"
+    """Wall time in hours to two decimals (``value`` is in seconds)."""
+    return "—" if value is None else f"{value / 3600:,.2f}"
+
+
+def seconds_text(value) -> str:
+    return f"{value:,.1f} s" if value < 1e5 else f"{value:,.0f} s"
 
 
 def evals_text(value) -> str:
@@ -415,7 +434,61 @@ def _num_td(text, title="") -> str:
     return f'<td class="num"{tip}>{e(text)}</td>'
 
 
-def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
+def fastest(values):
+    """The smallest positive wall time (seconds): the reference a bar is measured against."""
+    values = [v for v in values if _num(v) and v > 0]
+    return min(values) if values else None
+
+
+def ratio(value, reference):
+    """``value / reference`` when both are positive wall times, else None (no bar)."""
+    if not (_num(value) and _num(reference)) or value <= 0 or reference <= 0:
+        return None
+    return value / reference
+
+
+def bar_width(r) -> float:
+    """Bar width in % of the track: log10 of the ratio, 1x -> BAR_FLOOR, RATIO_CAP x -> 100."""
+    t = min(1.0, max(0.0, math.log10(r) / math.log10(RATIO_CAP)))
+    return round(BAR_FLOOR + (100.0 - BAR_FLOOR) * t, 1)
+
+
+def bar_level(r) -> str:
+    """``ok`` under 2x, ``warn`` under RATIO_CAP x, ``bad`` at RATIO_CAP x or slower."""
+    return "ok" if r < RATIO_WARN else "warn" if r < RATIO_CAP else "bad"
+
+
+def bar_caption(reference: str) -> str:
+    """One muted line explaining a table's bars against ``reference``."""
+    return (
+        f'<p class="bar-caption muted">Bars: time relative to {reference} (log scale, capped '
+        "at 10×). Green under 2×, yellow 2–10×, red 10× or slower.</p>"
+    )
+
+
+def _wall_td(value, note="", reference=None, versus="", text=None, seconds=None) -> str:
+    """Hours in the cell (or ``text``) with a slowdown bar against ``reference`` beside it.
+
+    The title gives the seconds (``seconds`` overrides), the ratio and ``note``. The bar is
+    decorative (aria-hidden): screen readers get the number.
+    """
+    r = ratio(value, reference)
+    if seconds is None:
+        seconds = seconds_text(value) if _num(value) else ""
+    times = f"{r:.1f}× the fastest {versus}".rstrip() if r is not None else ""
+    title = "; ".join(t for t in (seconds, times, note) if t)
+    shown = wall_text(value) if text is None else text
+    if r is None:
+        return _num_td(shown, title)
+    tip = f' title="{e(title)}"' if title else ""
+    return (
+        f'<td class="num wall"{tip}><span class="wall-track" aria-hidden="true">'
+        f'<span class="wall-bar" data-level="{bar_level(r)}" style="width:{bar_width(r)}%">'
+        f"</span></span>{e(shown)}</td>"
+    )
+
+
+def variant_cells(p: Problem, v: Variant, constants, fold=True, reference=None) -> str:
     cells = []
     for key in ("dataset", "model", "instrument"):
         if fold:
@@ -427,7 +500,9 @@ def variant_cells(p: Problem, v: Variant, constants, fold=True) -> str:
     )
     cells.append(_num_td(len(v.runs), f"{v.completed} completed"))
     cells.append(_num_td(evals_text(v.evals), "median likelihood evaluations"))
-    cells.append(_num_td(wall_text(v.wall), "median fit-call wall time (total_s)"))
+    cells.append(
+        _wall_td(v.wall, "median fit-call wall time (total_s)", reference, "in this problem")
+    )
     cells.append(_num_td(per_eval_text(v.per_eval), "median of wall time / likelihood evals"))
     cells.append(f"<td>{e(v.accuracy_text)}</td>")
     cells.append(f'<td title="{v.unknown} with acceptance unknown">{e(v.accepted_text)}</td>')
@@ -469,15 +544,16 @@ def problem_body(p: Problem, constants) -> str:
     others = len(p.variants) - len(p.shown)
     head = (
         f'<tr class="problem-head"><th colspan="{ncols - 1}" scope="rowgroup">{e(p.label)}'
-        f' <span class="muted">· {e(p.fields["project"])} · {len(p.variants)} variants of '
+        f' <span class="muted">· {len(p.variants)} variants of '
         f"{len(p.samplers)} samplers</span></th>{open_cell(p)}</tr>"
     )
+    reference = fastest(v.wall for v in p.shown)
     rows = []
     for v in p.shown:
         cls = ' data-class="optimal"' if v is p.best else ""
         role = "baseline" if v is p.baseline else "alternative"
         rows.append(
-            f'<tr data-row data-role="{role}"{cls}>{variant_cells(p, v, constants)}{open_cell(p)}</tr>'
+            f'<tr data-row data-role="{role}"{cls}>{variant_cells(p, v, constants, reference=reference)}{open_cell(p)}</tr>'
         )
     if p.alternative is None:
         unknown = sum(1 for v in p.variants if v.sampler != BASELINE and v.unknown == len(v.runs))
@@ -490,12 +566,12 @@ def problem_body(p: Problem, constants) -> str:
     return f"<tbody{_attrs(p)}>{head}{''.join(rows)}</tbody>"
 
 
-def selectors(problem_list) -> str:
+def selectors(problem_list, prefix="results") -> str:
     fields = []
     for key, title in FILTERS:
         values = sorted({str(p.fields[key]) for p in problem_list if p.fields[key] is not None})
         fields.append(
-            f'<label for="results-{key}">{title}<select id="results-{key}" data-filter="{key}">'
+            f'<label for="{prefix}-{key}">{title}<select id="{prefix}-{key}" data-filter="{key}">'
             '<option value="" selected>All</option>'
             + "".join(f'<option value="{e(v)}">{e(v)}</option>' for v in values)
             + "</select></label>"
@@ -539,34 +615,64 @@ def coverage_html(notes_by_instance) -> str:
     )
 
 
-def table_html(views) -> str:
-    """The cross-instance results section (filters, tally, table, coverage)."""
-    all_problems, notes = [], []
+def by_project(views):
+    """``{label: (instances, problems, coverage notes)}`` in view order; feeds without a doc skipped."""
+    out: dict[str, tuple[list, list, list]] = {}
     for s in views:
         if not s.doc:
             continue
         found, note = problems(s)
-        all_problems += found
-        notes.append((project_label(s), note))
-    constants = constant_columns(all_problems)
+        label = project_label(s)
+        instances, found_all, notes = out.setdefault(label, ([], [], []))
+        instances.append(s.instance.instance)
+        found_all += found
+        notes.append((label, note))
+    return out
+
+
+def project_section(label, instances, problem_list, notes) -> str:
+    """One project's collapsible results section (PyAutoPulse's ``project-group``).
+
+    Its selectors, tally, caption, table, empty state and coverage note act on this
+    project only: the results script scopes everything to its ``[data-results]`` root.
+    """
+    slug = project_slug(label)
+    constants = constant_columns(problem_list)
     caption = caption_text(constants)
-    return (
-        '<section class="results-browser" data-results aria-label="Inference results">'
-        + selectors(all_problems)
+    anchors = "".join(f'<span class="anchor" id="{e(i)}"></span>' for i in instances)
+    n = len(problem_list)
+    body = (
+        f'<section class="results-browser" data-results aria-label="{e(label)} inference results">'
+        + anchors
+        + selectors(problem_list, f"results-{slug}")
         + f'<div class="table-tools"><span class="tally" data-id="tally" title="Comparison problems in this table">'
-        f"{len(all_problems)} problem{'' if len(all_problems) == 1 else 's'}</span></div>"
+        f"{n} problem{'' if n == 1 else 's'}</span></div>"
         + f'<p class="constant-caption" data-id="constant-caption"{"" if caption else " hidden"}>{e(caption)}</p>'
         + '<div class="tablewrap"><table class="results-table">'
         + _head(constants)
-        + "".join(problem_body(p, constants) for p in all_problems)
+        + "".join(problem_body(p, constants) for p in problem_list)
         + "</table></div>"
-        + f'<p class="empty" data-id="no-rows"{" hidden" if all_problems else ""}>'
-        "No comparison problem matches this selection.</p>"
-        + coverage_html(notes)
+        + bar_caption("the fastest row of the same problem")
+        + f'<p class="empty" data-id="no-rows"{" hidden" if problem_list else ""}>'
+        "No comparison problem matches this selection.</p>" + coverage_html(notes) + "</section>"
+    )
+    return (
+        f'<details class="project-group" id="{section_id(label)}" data-project="{e(label)}">'
+        f'<summary>{e(label)}</summary><div class="project-body">{body}</div></details>'
+    )
+
+
+def table_html(views) -> str:
+    """The Inference Results: one collapsible section per project, then the row rule."""
+    sections = [project_section(label, *parts) for label, parts in by_project(views).items()]
+    return (
+        '<div class="results-projects">'
+        + ("".join(sections) or '<p class="empty">No inference feed was captured.</p>')
         + '<p class="muted">Rows: the Nautilus baseline and the fastest other sampler with an '
         "accepted answer (at least half its runs accepted), medians across seeds; the faster "
         "accepted row is bold. Acceptance is the producer's ruling, else a largest truth offset "
-        "below 3σ; otherwise it is unknown and never eligible.</p>" + "</section>"
+        "below 3σ; otherwise it is unknown and never eligible. Wall time is in hours; hover a "
+        "cell for the exact seconds.</p></div>"
     )
 
 
@@ -593,13 +699,25 @@ def shard_paths(snapshot) -> dict[str, str]:
 
 
 def total_text(r) -> str:
-    """The run's ``total_s`` as the producer stated it, naming a warm-start provider's share."""
+    """The run's ``total_s`` in hours, naming a warm-start provider's share."""
     total = wall_s(r)
     provider = r.get("provider_wall_s")
     if total is None or not _num(provider):
         return wall_text(total)
     name = (r.get("warm_start") or {}).get("provider") or "unnamed"
-    return f"{total} (incl. {name} warm-start provider {provider})"
+    return f"{wall_text(total)} (incl. {name} warm-start provider {wall_text(provider)})"
+
+
+def total_title(r) -> str:
+    """The seconds behind :func:`total_text`, to one decimal."""
+    total = wall_s(r)
+    if total is None:
+        return ""
+    provider = r.get("provider_wall_s")
+    if not _num(provider):
+        return seconds_text(total)
+    name = (r.get("warm_start") or {}).get("provider") or "unnamed"
+    return f"{seconds_text(total)} (incl. {name} warm-start provider {seconds_text(provider)})"
 
 
 def _seed(r) -> str:
@@ -618,6 +736,7 @@ def run_table(p: Problem, v: Variant, shards) -> str:
         )
         + "<th>Accuracy</th><th>Acceptance</th><th>Evidence</th></tr></thead>"
     )
+    reference = fastest(wall_s(r) for r in v.runs)
     rows = []
     for r in sorted(
         v.runs,
@@ -628,18 +747,29 @@ def run_table(p: Problem, v: Variant, shards) -> str:
         rows.append(
             f"<tr><td>{e(_seed(r))}</td><td>{e((r.get('execution') or {}).get('status'))}</td>"
             + _num_td(evals_text(n))
-            + _num_td(total_text(r))
+            + _wall_td(
+                w,
+                reference=reference,
+                versus="run of this variant",
+                text=total_text(r),
+                seconds=total_title(r),
+            )
             + _num_td(per_eval_text(w / n if w is not None and n else None))
             + f"<td>{e(accuracy(truth_offset(r), log_evidence(r)))}</td>"
             f"<td>{e(acceptance(r))}</td><td>{_blob(p.snapshot, path, 'record')}</td></tr>"
         )
-    return f'<div class="tablewrap"><table class="results-table runs">{head}<tbody>{"".join(rows)}</tbody></table></div>'
+    return (
+        f'<div class="tablewrap"><table class="results-table runs">{head}<tbody>{"".join(rows)}'
+        f"</tbody></table></div>{bar_caption('the fastest run of this variant')}"
+    )
 
 
 def data_seed_table(p: Problem, v: Variant, shards) -> str:
     by_seed: dict = {}
     for r in v.runs:
         by_seed.setdefault((r.get("configuration") or {}).get("data_seed"), []).append(r)
+    walls = {seed: _median(wall_s(r) for r in runs) for seed, runs in by_seed.items()}
+    reference = fastest(walls.values())
     rows = []
     for seed, runs in sorted(by_seed.items(), key=lambda kv: str(kv[0])):
         acc = sum(acceptance(r) == "accepted" for r in runs)
@@ -648,7 +778,7 @@ def data_seed_table(p: Problem, v: Variant, shards) -> str:
             + _num_td(len(runs))
             + f"<td>{acc}/{len(runs)}</td>"
             + _num_td(evals_text(_median(likelihood_evals(r) for r in runs)))
-            + _num_td(wall_text(_median(wall_s(r) for r in runs)))
+            + _wall_td(walls[seed], "median wall time", reference, "data seed of this variant")
             + "</tr>"
         )
     files = sorted({shards.get(r.get("id")) for r in v.runs} - {None})
@@ -660,6 +790,7 @@ def data_seed_table(p: Problem, v: Variant, shards) -> str:
         + f"<th class='num'>{head_label('Runs')}</th><th>Accepted</th>"
         + f"<th class='num'>{head_label('Likelihood evals')}</th><th class='num'>{head_label('Wall time')}</th>"
         + f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        + bar_caption("the fastest data seed of this variant (median per seed)")
     )
 
 
@@ -706,8 +837,10 @@ def detail_page(p: Problem, status_html: str) -> str:
     meta = " · ".join(
         f"{k} {p.fields[k]}" for k in ("dataset", "model", "instrument") if p.fields[k] is not None
     )
+    reference = fastest(v.wall for v in p.variants)
     every = "".join(
-        f"<tr{' data-class=optimal' if v is p.best else ''}>{variant_cells(p, v, {}, fold=False)}</tr>"
+        f"<tr{' data-class=optimal' if v is p.best else ''}>"
+        f"{variant_cells(p, v, {}, fold=False, reference=reference)}</tr>"
         for v in p.variants
     )
     head = (
@@ -731,11 +864,13 @@ def detail_page(p: Problem, status_html: str) -> str:
     return (
         f'<article class="detail-page" data-view="problem" data-instance="{e(p.instance)}" '
         f'data-problem="{e(p.id)}" data-title="{e(title)}" hidden>'
-        '<a class="back-link" data-detail-link data-back href="#evidence">← Inference Results</a>'
+        f'<a class="back-link" data-detail-link data-back href="#{section_id(p.fields["project"])}">'
+        "← Inference Results</a>"
         f"<h1>{e(title)}</h1><p class='muted'>{e(meta)}</p>"
         + status_html
         + '<h3 class="detail-heading">Every sampler on this problem</h3>'
         + f'<div class="tablewrap"><table class="results-table">{head}<tbody>{every}</tbody></table></div>'
+        + bar_caption("the fastest sampler variant on this problem")
         + figures_html(p)
         + '<h3 class="detail-heading">Per-seed breakdown</h3>'
         + breakdown
@@ -758,7 +893,7 @@ def detail_pages(views, status_of) -> str:
 
 def markdown(views) -> list[str]:
     lines = [
-        "| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (s) | s/eval | Accuracy | Accepted |",
+        "| Problem | Sampler | Hardware | Runs | Likelihood evals | Wall time (h) | s/eval | Accuracy | Accepted |",
         "|---|---|---|---:|---:|---:|---:|---|---|",
     ]
     notes = []

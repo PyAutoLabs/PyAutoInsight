@@ -1,6 +1,7 @@
 """The Inference Results table: problems, baseline + best rows, no inlined record JSON."""
 
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -155,7 +156,41 @@ def test_warm_start_total_names_the_provider_on_the_run_row(lens):
     r["warm_start"] = {"provider": "nautilus"}
     r["provider_wall_s"] = 1076.469658
     detail = results.detail_pages([lens], lambda s: "")
-    assert "1150.1580484 (incl. nautilus warm-start provider 1076.469658)" in detail
+    assert "0.32 (incl. nautilus warm-start provider 0.30)" in detail
+    assert "1,150.2 s (incl. nautilus warm-start provider 1,076.5 s)" in detail
+    assert "1150.158" not in detail and "1076.469" not in detail
+
+
+def test_wall_time_is_in_hours_with_exact_seconds_on_hover(lens):
+    assert results.UNITS["Wall time"] == "h"
+    assert [results.wall_text(v) for v in (387, 2900, 28.8, None)] == ["0.11", "0.81", "0.01", "—"]
+    page = results.table_html([lens])
+    assert '<span class="th-unit">(h)</span>' in page
+    assert (
+        '<td class="num wall" title="110.0 s; 4.4× the fastest in this problem; '
+        'median fit-call wall time (total_s)"><span class="wall-track" aria-hidden="true">'
+        '<span class="wall-bar" data-level="warn" style="width:66.5%"></span></span>0.03</td>'
+    ) in page
+    assert "Wall time (h)" in "\n".join(results.markdown([lens]))
+
+
+def test_one_collapsible_section_per_project_with_scoped_selectors(lens, registry_file, fake_mind):
+    fit = view(registry_file, fake_mind, "lens_summary_v2.json")
+    fit.instance = replace(fit.instance, instance="fit", repo="autofit_inference")
+    fit.doc = deepcopy(lens.doc)
+    page = results.table_html([lens, fit])
+    assert page.count('<details class="project-group"') == 2
+    assert (
+        '<details class="project-group" id="results-pyautolens" data-project="PyAutoLens">' in page
+    )
+    assert '<details class="project-group" id="results-pyautofit" data-project="PyAutoFit">' in page
+    assert page.count("data-results") == 2 and page.count('data-id="tally"') == 2
+    assert 'data-filter="project"' not in page
+    assert 'id="results-pyautolens-dataset"' in page and 'id="results-pyautofit-dataset"' in page
+    lens_part, fit_part = page.split('id="results-pyautofit"')
+    assert 'id="lens"' in lens_part and 'id="fit"' in fit_part
+    detail = results.detail_pages([lens, fit], lambda s: "")
+    assert 'href="#results-pyautolens"' in detail and 'href="#results-pyautofit"' in detail
 
 
 def test_markdown_table_bolds_the_best_row(lens):
@@ -199,3 +234,44 @@ def test_assets_route_problems_and_copy_use_live_editable_value():
     assert "view === 'problem'" in js
     assert '[data-class="optimal"]' in css and "[hidden]" in css
     assert Path(results.ORGAN_ROOT / "sampler_candidates.json").exists()
+
+
+def test_wall_bar_width_is_the_log_ratio_from_1x_to_a_10x_cap():
+    floor = results.BAR_FLOOR
+    assert results.bar_width(1.0) == floor
+    assert results.bar_width(10**0.5) == floor + (100.0 - floor) / 2  # ~3.16x: halfway
+    assert results.bar_width(10.0) == 100.0
+    assert results.bar_width(25.0) == 100.0  # capped
+
+
+def test_wall_bar_colour_thresholds():
+    levels = [results.bar_level(r) for r in (1.0, 1.99, 2.0, 9.99, 10.0, 25.0)]
+    assert levels == ["ok", "ok", "warn", "warn", "bad", "bad"]
+
+
+def test_wall_bar_reference_is_the_fastest_comparable_value(lens):
+    assert results.fastest([None, 0, 25.0, 110.0]) == 25.0 and results.fastest([None]) is None
+    assert results.ratio(110.0, 25.0) == 4.4
+    assert results.ratio(None, 25.0) is None and results.ratio(5.0, None) is None
+    page = results.table_html([lens])
+    # Shown rows: nautilus (median 110 s) and smc (median 25 s), the reference.
+    assert "25.0 s; 1.0× the fastest in this problem" in page
+    assert 'data-level="ok" style="width:6.0%"' in page
+    assert "Bars: time relative to the fastest row of the same problem (log scale" in page
+    detail = results.detail_pages([lens], lambda s: "")
+    # Every sampler: emcee (1 s) is the fastest variant; zeus (5 s) is 5.0x it.
+    assert "1.0 s; 1.0× the fastest in this problem" in detail
+    assert "5.0 s; 5.0× the fastest in this problem" in detail
+    assert "the fastest sampler variant on this problem" in detail
+    # Per-run: nautilus runs 100 s and 120 s -> the 120 s run is 1.2x its variant's fastest.
+    assert "120.0 s; 1.2× the fastest run of this variant" in detail
+
+
+def test_missing_wall_time_has_no_bar(lens):
+    lens.doc["records"][-1]["timings"]["total_s"] = None  # emcee: no wall time
+    assert 'class="wall-bar"' not in results._wall_td(None, reference=1.0)
+    detail = results.detail_pages([lens], lambda s: "")
+    emcee = detail.split("<td>emcee</td>", 1)[1].split("</tr>", 1)[0]
+    assert "wall-bar" not in emcee and ">—</td>" in emcee
+    assert 'aria-hidden="true"' in detail
+    assert "Wall time (h)" in "\n".join(results.markdown([lens]))

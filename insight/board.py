@@ -107,25 +107,8 @@ def md(v):
 
 
 def status_html(s, now=None):
-    """One instance's capture status: integrity, freshness, qualification and warnings."""
-    inst = s.instance
-    d = s.doc or {}
-    fresh = freshness(s, now)
-    fresh = fresh if fresh.startswith("freshness") else "freshness " + fresh
-    parts = [
-        marker(s),
-        f'<p class="instance-status" id="{e(inst.instance)}"><b>{e(results.project_label(s))}</b> '
-        f"({e(inst.repo)}): integrity {e(integrity(s))} · {e(fresh)} · "
-        f"{e(qualification(s))}"
-        + (
-            f' · <a href="{e(inst.dashboard_url)}">Project dashboard</a> · '
-            f'<a href="{REPO_URL}/blob/main/receipts/{e(inst.instance)}.json">Ingest receipt</a>'
-            if d
-            else ""
-        )
-        + "</p>",
-    ]
-    return "".join(parts) + warnings_html(s, now)
+    """One instance's capture marker and its actionable warnings (no status prose)."""
+    return marker(s) + warnings_html(s, now)
 
 
 def warnings_html(s, now=None):
@@ -233,7 +216,6 @@ def render_markdown(views, now=None, campaign_data=None):
             "",
             marker(s),
             f"### {s.instance.repo}",
-            f"Integrity: {integrity(s)}. Freshness: {freshness(s, now)}. Qualification: {qualification(s)}.",
             f"Capture source branch: {s.source_branch}; revision: {s.commit}; fetched {s.fetched_at}; latest attempt {s.attempt_at}.",
             *s.errors,
         ]

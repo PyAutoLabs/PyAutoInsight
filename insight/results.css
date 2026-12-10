@@ -11,7 +11,8 @@
 .task-table th{white-space:nowrap;word-break:normal;overflow-wrap:normal}
 
 /* Inference Results: Pulse's selector and timing-table presentation. */
-.instance-status{font-size:.85rem;margin:.3rem 0}
+.project-group{margin:.6rem 0;border:1px solid var(--line);border-radius:10px;padding:0 .85rem}.project-group>summary{cursor:pointer;font-weight:650;padding:.7rem 0;font-size:1.02rem}
+.project-group[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.6rem}.project-body{min-width:0;padding-bottom:.6rem}
 .selectors{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1rem 0}
 .selectors label{display:block;font-weight:600;font-size:.85rem;min-width:0}
 .selectors select{display:block;width:100%;min-width:0;margin-top:.35rem;padding:.65rem;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
@@ -20,6 +21,13 @@
 .constant-caption{margin:0 0 .4rem;font-size:.8rem;color:var(--muted)}
 .results-table td,.results-table th{font-size:.78rem;padding:.35rem .25rem;vertical-align:top;white-space:nowrap}
 .results-table .num{text-align:right;font-variant-numeric:tabular-nums}
+/* Wall time: a thin slowdown bar (vs the fastest comparable value) beside the number; decorative, the number is the value. Status tokens: ok < 2x, warn < 10x, bad >= 10x. */
+.results-table td.wall{white-space:nowrap}
+.wall-track{display:inline-block;width:60px;height:4px;margin-right:.45rem;vertical-align:middle;position:relative;top:-1px}
+.wall-bar{display:block;height:100%;min-width:2px;border-radius:0 2px 2px 0}
+.wall-bar[data-level=ok]{background:var(--ok)}.wall-bar[data-level=warn]{background:var(--warn)}.wall-bar[data-level=bad]{background:var(--bad)}
+.bar-caption{margin:.3rem 0 .6rem;font-size:.75rem}
+@media(forced-colors:active){.wall-bar{background:CanvasText}}
 .results-table th .th-name,.results-table th .th-unit{display:block;white-space:nowrap}
 .results-table th .th-unit{font-style:italic;font-weight:400;color:var(--muted)}
 .results-table tr[data-class="optimal"] td{font-weight:700}

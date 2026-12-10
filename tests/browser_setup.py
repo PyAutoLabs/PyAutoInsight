@@ -63,7 +63,10 @@ def main():
         assert page.locator("#inference-home").is_visible()
         assert not page.locator("#inference-pages").is_visible()
         page.locator("h2#evidence").locator("xpath=ancestor::details[1]").evaluate("e=>e.open=true")
-        table = page.locator("[data-results]")
+        group = page.locator("details.project-group#results-pyautolens")
+        assert group.get_attribute("open") is None
+        group.locator("> summary").click()
+        table = group.locator("[data-results]")
         assert table.locator("tbody[data-problem]:not([hidden])").count() == 2
         assert table.locator('[data-id="tally"]').inner_text() == "2 problems"
         # One problem per instrument: the instrument column is shown, then folds.
@@ -73,6 +76,11 @@ def main():
         assert not table.locator('thead th[data-col="instrument"]').is_visible()
         assert "euclid instrument" in table.locator('[data-id="constant-caption"]').inner_text()
         table.locator('select[data-filter="instrument"]').select_option("")
+        bar = table.locator("td.wall .wall-bar").first
+        assert bar.is_visible() and 0 < bar.bounding_box()["width"] <= 60
+        assert bar.get_attribute("data-level") in ("ok", "warn", "bad")
+        assert bar.evaluate("e=>getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
+        assert table.locator("td.wall .wall-track").first.get_attribute("aria-hidden") == "true"
         best = table.locator('tbody[data-problem="imaging/delaunay/hst"] tr[data-class="optimal"]')
         assert best.count() == 1 and "smc" in best.inner_text()
         assert "zeus" not in table.inner_text()
@@ -86,8 +94,11 @@ def main():
         page.go_back()
         assert page.locator("#inference-home").is_visible()
         page.go_forward()
+        page.locator("#inference-home details.project-group").evaluate("e=>e.open=false")
         active.locator("a.back-link").click()
         assert page.locator("#inference-home").is_visible()
+        assert page.url.endswith("#results-pyautolens")
+        page.wait_for_selector("details.project-group#results-pyautolens[open]")
         page.goto(path.as_uri() + "?view=problem&instance=lens&problem=missing")
         assert page.locator("#inference-home").is_visible()
         assert "not in the captured evidence" in page.locator("#setup-route-status").inner_text()
@@ -117,6 +128,7 @@ def main():
         fallback.goto(path.as_uri())
         assert not fallback.locator("#inference-pages").is_visible()
         assert fallback.locator("[data-results] table").count() == 1
+        assert fallback.locator("details.project-group").count() == 1
         with patch(
             "insight.decisions.load",
             return_value=[
