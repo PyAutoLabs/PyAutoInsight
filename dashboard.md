@@ -1,11 +1,11 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:cc416dc40601c4a48bd899b8ebc165be1cb5fdc733bf8e32d02beeb04ae3d0c0 -->
+<!-- insight-inputs:1fe7c9f4981d1ac20b9515fe13e9ead2a4a94c2664aaca33f163b60734953af2 -->
 
 | Where | Count |
 |---|---:|
 | [Projects](#evidence) | 2 |
-| [Records](#evidence) | 13856 |
+| [Records](#evidence) | 13869 |
 | [Comparisons](#evidence) | 0 |
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
@@ -62,9 +62,9 @@ Last check-in: 2026-10-18T17:00:00Z.
 ## Inference Results
 
 
-<!-- insight:instance name=lens receipt=fa82416dca1721ffe91639ebc051334825bc4a0f outcome=ok shown=fa82416dca1721ffe91639ebc051334825bc4a0f -->
+<!-- insight:instance name=lens receipt=8efe18ae2c5ff8fe3af119460dccad692fad6291 outcome=ok shown=8efe18ae2c5ff8fe3af119460dccad692fad6291 -->
 ### autolens_inference
-Capture source branch: main; revision: fa82416dca1721ffe91639ebc051334825bc4a0f; fetched 2026-12-17T20:00:16Z; latest attempt 2026-12-17T20:00:16Z.
+Capture source branch: main; revision: 8efe18ae2c5ff8fe3af119460dccad692fad6291; fetched 2026-12-17T20:05:29Z; latest attempt 2026-12-17T20:05:29Z.
 
 <!-- insight:instance name=fit receipt=91769899d9191c220f5a11ee6e83b16ab4bfd273 outcome=ok shown=91769899d9191c220f5a11ee6e83b16ab4bfd273 -->
 ### autofit_inference
