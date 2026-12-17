@@ -3,15 +3,15 @@
   "repo": "autolens_inference",
   "github": "PyAutoLabs/autolens_inference",
   "branch": "main",
-  "resolved_commit": "de67083fccac52c16743ed250d6b1767fcd5013b",
+  "resolved_commit": "fa82416dca1721ffe91639ebc051334825bc4a0f",
   "summary_path": "dashboard/catalogue.json",
   "source": "remote",
-  "fetched_at": "2026-12-10T14:44:06Z",
+  "fetched_at": "2026-12-17T20:00:16Z",
   "outcome": "ok",
   "schema": "inference-summary",
   "version": 2,
   "record_count": 883,
   "errors": [],
   "cached_from": null,
-  "refreshed_at": "2026-12-17T10:40:12Z"
+  "refreshed_at": "2026-12-17T20:00:16Z"
 }

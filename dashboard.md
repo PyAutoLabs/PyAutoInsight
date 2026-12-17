@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:77e7e93d2fdb5331f864951051b2bb66978abb2505f16dbde90edba2136fe59c -->
+<!-- insight-inputs:cc416dc40601c4a48bd899b8ebc165be1cb5fdc733bf8e32d02beeb04ae3d0c0 -->
 
 | Where | Count |
 |---|---:|
@@ -62,9 +62,9 @@ Last check-in: 2026-10-18T17:00:00Z.
 ## Inference Results
 
 
-<!-- insight:instance name=lens receipt=de67083fccac52c16743ed250d6b1767fcd5013b outcome=ok shown=de67083fccac52c16743ed250d6b1767fcd5013b -->
+<!-- insight:instance name=lens receipt=fa82416dca1721ffe91639ebc051334825bc4a0f outcome=ok shown=fa82416dca1721ffe91639ebc051334825bc4a0f -->
 ### autolens_inference
-Capture source branch: main; revision: de67083fccac52c16743ed250d6b1767fcd5013b; fetched 2026-12-10T14:44:06Z; latest attempt 2026-12-10T14:44:06Z.
+Capture source branch: main; revision: fa82416dca1721ffe91639ebc051334825bc4a0f; fetched 2026-12-17T20:00:16Z; latest attempt 2026-12-17T20:00:16Z.
 
 <!-- insight:instance name=fit receipt=91769899d9191c220f5a11ee6e83b16ab4bfd273 outcome=ok shown=91769899d9191c220f5a11ee6e83b16ab4bfd273 -->
 ### autofit_inference
