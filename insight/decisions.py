@@ -26,6 +26,21 @@ VERDICT_FIELDS = BASE_FIELDS | {"kind", "campaign"}
 PROPOSERS = {"profiling-conductor", "samplers-faculty", "protocol"}
 
 
+_EVIDENCE_PATH = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.@-]+)+(?:#L\d+(?:-L\d+)?)?")
+_PROPOSAL_FIELD = re.compile(r"^(Campaign|Proposer|Evidence|Verdict):")
+
+
+def _evidence_link(item: str) -> bool:
+    """An https URL with a host, or a repo path (no scheme, no ``..`` segment)."""
+    try:
+        url = urlsplit(item)
+    except ValueError:
+        return False
+    if url.scheme:
+        return url.scheme == "https" and bool(url.netloc)
+    return bool(_EVIDENCE_PATH.fullmatch(item)) and ".." not in item.split("#")[0].split("/")
+
+
 def _campaign_ids(root: Path) -> set[str]:
     try:
         ledger = yaml.safe_load((Path(root) / "campaigns.yaml").read_text())
@@ -99,6 +114,11 @@ def load(root: Path = ORGAN_ROOT) -> list[dict]:
             raise ValueError(
                 "Decision URL must link to its canonical GitHub decisions/<id>.md record"
             )
+        if kind == "verdict" and match[1] != REPO:
+            raise ValueError(
+                f"Decision {key}: a kind: verdict entry must link to its {REPO} record; "
+                "a cross-link to the other organ's verdict is a plain entry without kind"
+            )
         if match[1] == REPO:
             path = root / "decisions" / f"{key}.md"
             if not path.is_file():
@@ -123,8 +143,8 @@ def proposals(root: Path = ORGAN_ROOT) -> list[dict]:
     """Shape-check unindexed verdict proposals under ``proposals/``.
 
     A proposal is an agent's draft, not a decision: it never enters ``decisions.yaml``.
-    Each ``proposals/<id>.md`` opens with a ``# title`` and names its ``Campaign:``,
-    ``Proposer:`` and ``Evidence:``.
+    Each ``proposals/<id>.md`` opens with a ``# title``, names its ``Campaign:``,
+    ``Proposer:`` and ``Evidence:`` (https URLs or repo paths) and then gives its reasoning.
     """
     folder = Path(root) / "proposals"
     if not folder.is_dir():
@@ -147,6 +167,18 @@ def proposals(root: Path = ORGAN_ROOT) -> list[dict]:
             raise ValueError(f"Proposal {key}: Proposer must be one of {sorted(PROPOSERS)}")
         if not fields.get("Evidence"):
             raise ValueError(f"Proposal {key}: Evidence line is empty or missing")
+        bad = [e for e in re.split(r"[,\s]+", fields["Evidence"]) if e and not _evidence_link(e)]
+        if bad:
+            raise ValueError(
+                f"Proposal {key}: Evidence must be https URLs or repo paths, not {bad[0]!r}"
+            )
+        reasoning = [
+            line
+            for line in content.split("\n")[1:]
+            if line.strip() and not _PROPOSAL_FIELD.match(line)
+        ]
+        if not reasoning:
+            raise ValueError(f"Proposal {key}: no reasoning beyond the title and field lines")
         rows.append({"id": key, "campaign": fields["Campaign"], "proposer": fields["Proposer"]})
     return rows
 

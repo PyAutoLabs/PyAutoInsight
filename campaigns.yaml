@@ -144,7 +144,16 @@ tasks:
   priority: normal
   path: tasks/multi_galaxy_hard_nss_phase1.md
   updated: '2026-12-20'
-  next: 'Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows under the card protocol, re-run the three legs that exited 143, then name the NSS settings for phase 2.'
+  next: 'Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card''s frozen criteria and name the NSS settings for phase 2.'
+  evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
+- id: multi_galaxy_hard_nautilus_live500_numba_cpu
+  campaign: multi-galaxy-hard-samplers
+  title: 'multi_galaxy_hard N=40: re-run the Nautilus live500 numba_cpu leg'
+  status: ready
+  priority: normal
+  path: tasks/multi_galaxy_hard_nautilus_live500_numba_cpu.md
+  updated: '2026-12-20'
+  next: 'Uncarded: add a card with ral compute before it runs (killed at 4 days on 8 cores in #78).'
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
 - id: drop_1e3_prior_centring_after_631
   campaign: slam-hst-base
