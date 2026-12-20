@@ -1,17 +1,23 @@
 ```yaml
 card:
   hypothesis: >-
-    On multi_galaxy_hard N=40 (HST MGE), once the same-redshift source label swap
-    (autolens_inference#79) is fixed, at least one af.NSS setting at 250-500 live points
-    recovers every source parameter within 3σ of truth and reaches the likelihood at truth,
-    in less wall-clock than Nautilus live500.
+    On multi_galaxy_hard N=40 (HST MGE), with the same-redshift source label swap
+    (autolens_inference#79) fixed, at least one af.NSS setting at 250-500 live points,
+    re-run fresh on the one fixed model and dataset hash, recovers every source parameter
+    within 3σ of truth and reaches the likelihood at truth, in less wall-clock than
+    Nautilus live500 on the same A100.
   protocol: >-
-    Re-read the autolens_inference#78 rows with #79 fixed: per-source truth offsets in σ and
-    max log-likelihood minus log-likelihood at truth, on the one fixed model and dataset hash;
-    re-run the three legs that exited 143. Thresholds above are frozen here.
+    Two parts. (1) Retrospective re-read, descriptive only: the autolens_inference#78 rows
+    with #79 fixed (per-source truth offsets in σ; max log-likelihood minus log-likelihood
+    at truth). These results were seen before this card was written, so the re-read only
+    names candidate NSS settings and cannot confirm the hypothesis. (2) Prospective
+    confirmation: re-run the candidate NSS settings and the Nautilus live500 jax_gpu leg on
+    the same model and dataset hash. The criteria in the hypothesis are frozen at this
+    card's commit, before any part-2 result exists; only part-2 rows test it.
   stop: >-
-    The NSS settings to carry into phase 2 are named from the re-read rows, or the human parks it.
-  compute: {packets: 1, partition: gpu, cpu-hours: 0, gpu-hours: 8}
+    The part-2 rows are in and the NSS settings to carry into phase 2 are named from them,
+    or the human parks it.
+  compute: {packets: 2, partition: gpu, cpu-hours: 0, gpu-hours: 72}
   proposer: samplers-faculty
   routes: [insight, cortex]
 ```
@@ -33,10 +39,17 @@ until the label swap of the two same-redshift MGE sources (autolens_inference#79
 ## Steps
 
 1. Fix the label swap (autolens_inference#79) so each source's truth offset compares like with like.
-2. Re-read the #78 rows under the card's frozen protocol; re-run the three legs that exited 143
-   (both Nautilus live500 legs and one NSS leg).
-3. Name the NSS settings to carry into phase 2, which adds fixed-stage problems so the
-   Nautilus-only SLaM setups gain a second sampler on the Inference Results table.
+2. Retrospective re-read (card protocol part 1): read the #78 rows with #79 fixed and name the
+   candidate NSS settings. This step is descriptive; it cannot confirm the hypothesis.
+3. Prospective confirmation (card protocol part 2), on GPU in two packets: the candidate NSS
+   settings (#78's finished candidates took about 3 to 3.6 h each; setting A, 500/100/5, was
+   killed at its 12 h limit), and the Nautilus live500 jax_gpu leg alone with a 48 h limit
+   (killed at 16 h in #78).
+4. Name the NSS settings to carry into phase 2 from the part-2 rows; phase 2 adds fixed-stage
+   problems so the Nautilus-only SLaM setups gain a second sampler on the Inference Results table.
+
+The numba_cpu Nautilus live500 leg (killed at 4 days on 8 `ral` cores in #78) is not part of
+this card: it is its own task, `tasks/multi_galaxy_hard_nautilus_live500_numba_cpu.md`.
 
 The card's verdict is proposed by the samplers faculty and ruled by the human; this file never
 records acceptance.

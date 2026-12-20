@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:8b1e9b63137582ae40c4953558486bd63456e82dd3391dbc91347744b7e9866c -->
+<!-- insight-inputs:9548cc2d82dba36b0a83d4f52a4b9e2868934df3aa830ec2264923e2f206fa72 -->
 
 | Where | Count |
 |---|---:|
@@ -10,7 +10,7 @@
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
-<!-- insight-campaigns:41436520d2efd04763f36230a70f4ed89fa236900cab4f58834efbd9a6ac3538 -->
+<!-- insight-campaigns:1fd67b6a1069b79c404871c1de4098fa251c768f96ab9c46e9a438545bb7dca0 -->
 ## Check in on all inference work
 
 Copy this into one chat. Add a campaign focus or idea before or after it, or leave it unchanged.
@@ -51,7 +51,8 @@ Last check-in: 2026-10-18T17:00:00Z.
 
 | Task | Campaign | Status | Priority | Next step |
 |---|---|---|---|---|
-| [multi_galaxy_hard N=40 phase 1: label-swap fix and the NSS settings to carry forward](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/multi_galaxy_hard_nss_phase1.md) | multi-galaxy-hard-samplers | ready | normal | Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows under the card protocol, re-run the three legs that exited 143, then name the NSS settings for phase 2. |
+| [multi_galaxy_hard N=40 phase 1: label-swap fix and the NSS settings to carry forward](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/multi_galaxy_hard_nss_phase1.md) | multi-galaxy-hard-samplers | ready | normal | Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card&#x27;s frozen criteria and name the NSS settings for phase 2. |
+| [multi_galaxy_hard N=40: re-run the Nautilus live500 numba_cpu leg](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/multi_galaxy_hard_nautilus_live500_numba_cpu.md) | multi-galaxy-hard-samplers | ready | normal | Uncarded: add a card with ral compute before it runs (killed at 4 days on 8 cores in #78). |
 | [Drop the 1e-3 prior centring for shear / multipole / ell_comps in the benchmark](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/drop_1e3_prior_centring_after_631.md) | slam-hst-base | ready | normal | Unblocked 2026-12-09: PyAutoGalaxy#634 (finite jax.grad at zero shear / multipole / ell_comps) merged 2026-09-27. Confirm the release that carries it before changing priors; retain the zero-centre gradient witness. |
 | [EP campaign — phase map for the 2026 Q3 graphical/EP push](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/ep_campaign.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconciled 2026-10-23 in tasks/ep_campaign_state_2026-10-23.md (the original map stays byte-preserved); human gates: three EP reruns and PyAutoFit#1711 review. This campaign map is never issued or bulk scheduled. |
 | [Expectation Propagation Scale-Up — Scoping](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/ep_scoping.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile completed wrapper work and Pulse profiling ownership before selecting a bounded remaining inference phase. |
