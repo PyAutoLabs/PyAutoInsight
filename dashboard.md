@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:1fe7c9f4981d1ac20b9515fe13e9ead2a4a94c2664aaca33f163b60734953af2 -->
+<!-- insight-inputs:c2f998a301cb8fe2bc6a81dcac0233837ef2889651515188cad8338234741bda -->
 
 | Where | Count |
 |---|---:|
@@ -10,7 +10,7 @@
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
-<!-- insight-campaigns:e8ebc885bdb7d7e3f999366e540dbd0bcd7117562b0c20a67731dc189393dc7a -->
+<!-- insight-campaigns:41436520d2efd04763f36230a70f4ed89fa236900cab4f58834efbd9a6ac3538 -->
 ## Check in on all inference work
 
 Copy this into one chat. Add a campaign focus or idea before or after it, or leave it unchanged.
@@ -51,6 +51,7 @@ Last check-in: 2026-10-18T17:00:00Z.
 
 | Task | Campaign | Status | Priority | Next step |
 |---|---|---|---|---|
+| [multi_galaxy_hard N=40 phase 1: label-swap fix and the NSS settings to carry forward](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/multi_galaxy_hard_nss_phase1.md) | multi-galaxy-hard-samplers | ready | normal | Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows under the card protocol, re-run the three legs that exited 143, then name the NSS settings for phase 2. |
 | [Drop the 1e-3 prior centring for shear / multipole / ell_comps in the benchmark](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/drop_1e3_prior_centring_after_631.md) | slam-hst-base | ready | normal | Unblocked 2026-12-09: PyAutoGalaxy#634 (finite jax.grad at zero shear / multipole / ell_comps) merged 2026-09-27. Confirm the release that carries it before changing priors; retain the zero-centre gradient witness. |
 | [EP campaign — phase map for the 2026 Q3 graphical/EP push](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/ep_campaign.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconciled 2026-10-23 in tasks/ep_campaign_state_2026-10-23.md (the original map stays byte-preserved); human gates: three EP reruns and PyAutoFit#1711 review. This campaign map is never issued or bulk scheduled. |
 | [Expectation Propagation Scale-Up — Scoping](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/ep_scoping.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile completed wrapper work and Pulse profiling ownership before selecting a bounded remaining inference phase. |

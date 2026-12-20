@@ -137,6 +137,15 @@ campaigns:
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
   project: autolens_inference
 tasks:
+- id: multi_galaxy_hard_nss_phase1
+  campaign: multi-galaxy-hard-samplers
+  title: 'multi_galaxy_hard N=40 phase 1: label-swap fix and the NSS settings to carry forward'
+  status: ready
+  priority: normal
+  path: tasks/multi_galaxy_hard_nss_phase1.md
+  updated: '2026-12-20'
+  next: 'Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows under the card protocol, re-run the three legs that exited 143, then name the NSS settings for phase 2.'
+  evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
 - id: drop_1e3_prior_centring_after_631
   campaign: slam-hst-base
   title: Drop the 1e-3 prior centring for shear / multipole / ell_comps in the benchmark
