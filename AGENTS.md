@@ -13,6 +13,20 @@ Before edits fetch and read current instructions. Before PR run ruff check .,
 ruff format --check ., python -m pytest tests -q and bin/pyauto-insight check --offline.
 No scientific libraries are imported by this reader. No automatic compute submission.
 
+## Campaign cards and parked statuses
+
+A campaign task file in `tasks/` may open with a fenced ```` ```yaml ```` `card:`
+block (before its first heading) that briefs Adaptation, the experiment
+orchestrator: `hypothesis`, `protocol` (frozen before results), `stop`,
+`compute` (`packets`, `partition` `ral`|`gpu`, `cpu-hours`, `gpu-hours`),
+`proposer` (`profiling-conductor`, `samplers-faculty` or `protocol`) and
+`routes` (from `pulse`, `insight`, `cortex`, `memory`). `pyauto-insight check` validates
+the card's shape only and never judges it; a task without a card is listed, not
+refused. Two campaign statuses park a campaign until a named human act resumes
+it: `awaiting-compute-go` (the human's `/go` on its RAL packet) and
+`awaiting-ruling` (the human's ruling on a proposed verdict; see
+`decisions/README.md`). Adaptation never resumes a campaign itself.
+
 <!-- repos_sync:map:begin -->
 **You are one peer organ of the PyAuto organism** (human-led, natural-language software development), not a part of another. Boundaries: `PyAutoBrain/ORGANISM.md`; every repo: `PyAutoMind/repos.yaml`.
 

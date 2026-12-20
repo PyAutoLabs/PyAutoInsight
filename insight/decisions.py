@@ -1,4 +1,12 @@
-"""Flat links to human-authored campaign decisions; never infer conclusions."""
+"""Flat links to human-authored campaign decisions; never infer conclusions.
+
+An entry has exactly ``id``, ``title``, ``date`` and ``url``, or adds ``kind: verdict``
+and its ``campaign`` id: the human's ruling on a campaign result. A verdict is indexed
+only after the human rules, dated the day they ruled; its record must hold the ruling
+in their words and its source. Until then the agent's proposal lives unindexed under
+``proposals/`` (see :func:`proposals`). Insight checks shapes only and never drafts or
+judges a verdict; it has no ``designation`` kind.
+"""
 
 import hashlib
 import html
@@ -13,6 +21,32 @@ import yaml
 from insight import ORGAN_ROOT
 
 REPO = "PyAutoInsight"
+BASE_FIELDS = {"id", "title", "date", "url"}
+VERDICT_FIELDS = BASE_FIELDS | {"kind", "campaign"}
+PROPOSERS = {"profiling-conductor", "samplers-faculty", "protocol"}
+
+
+def _campaign_ids(root: Path) -> set[str]:
+    try:
+        ledger = yaml.safe_load((Path(root) / "campaigns.yaml").read_text())
+        return {c["id"] for c in ledger["campaigns"]}
+    except (OSError, yaml.YAMLError, KeyError, TypeError) as exc:
+        raise ValueError(f"Campaign ledger unreadable for verdicts: {exc}") from exc
+
+
+def _section(content: str, heading: str) -> str:
+    """The text under one ``## heading`` up to the next ``## `` heading."""
+    match = re.search(rf"^## {re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)", content, re.M | re.S)
+    return match[1].strip() if match else ""
+
+
+def _verdict_record(key: str, content: str) -> None:
+    """A verdict's own page must record the human's ruling and where it was given."""
+    source = re.search(r"^Decision source: *(.*)$", content, re.M)
+    if "\nKind: verdict\n" not in content or not (source and source[1].strip()):
+        raise ValueError(f"Verdict {key}: record needs Kind: verdict and a Decision source line")
+    if not _section(content, "Ruling"):
+        raise ValueError(f"Verdict {key}: record has no ## Ruling in the human's words")
 
 
 def load(root: Path = ORGAN_ROOT) -> list[dict]:
@@ -30,8 +64,13 @@ def load(root: Path = ORGAN_ROOT) -> list[dict]:
     seen = set()
     rows = []
     for row in document["decisions"]:
-        if not isinstance(row, dict) or set(row) != {"id", "title", "date", "url"}:
-            raise ValueError("Decision requires id, title, date and url")
+        if not isinstance(row, dict) or set(row) not in (BASE_FIELDS, VERDICT_FIELDS):
+            raise ValueError(
+                "Decision requires exactly id, title, date and url (plus kind and campaign for a verdict)"
+            )
+        kind = row.get("kind")
+        if kind is not None and kind != "verdict":
+            raise ValueError("Decision kind must be verdict")
         if any(
             not isinstance(v, str) or not v.strip() or any(ord(c) < 32 for c in v)
             for v in row.values()
@@ -70,8 +109,46 @@ def load(root: Path = ORGAN_ROOT) -> list[dict]:
                 or f"Date: {row['date']}\n" not in content
             ):
                 raise ValueError(f"Decision title/date differ from index: {key}")
+            if kind == "verdict":
+                _verdict_record(key, content)
+                if row["campaign"] not in _campaign_ids(root):
+                    raise ValueError(f"Verdict {key}: unknown campaign {row['campaign']}")
+        if kind == "verdict" and not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", row["campaign"]):
+            raise ValueError(f"Verdict {key}: campaign must be a campaign id")
         rows.append(dict(row))
     return sorted(rows, key=lambda row: (row["date"], row["id"]), reverse=True)
+
+
+def proposals(root: Path = ORGAN_ROOT) -> list[dict]:
+    """Shape-check unindexed verdict proposals under ``proposals/``.
+
+    A proposal is an agent's draft, not a decision: it never enters ``decisions.yaml``.
+    Each ``proposals/<id>.md`` opens with a ``# title`` and names its ``Campaign:``,
+    ``Proposer:`` and ``Evidence:``.
+    """
+    folder = Path(root) / "proposals"
+    if not folder.is_dir():
+        return []
+    campaigns = _campaign_ids(root)
+    rows = []
+    for path in sorted(folder.glob("*.md")):
+        if path.name == "README.md":
+            continue
+        key = path.stem
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key):
+            raise ValueError(f"Invalid proposal id: {key}")
+        content = path.read_text()
+        fields = dict(re.findall(r"^(Campaign|Proposer|Evidence): *(.*?) *$", content, re.M))
+        if not content.startswith("# ") or not content.split("\n", 1)[0][2:].strip():
+            raise ValueError(f"Proposal {key}: must open with a # title")
+        if fields.get("Campaign") not in campaigns:
+            raise ValueError(f"Proposal {key}: Campaign must name a campaign in campaigns.yaml")
+        if fields.get("Proposer") not in PROPOSERS:
+            raise ValueError(f"Proposal {key}: Proposer must be one of {sorted(PROPOSERS)}")
+        if not fields.get("Evidence"):
+            raise ValueError(f"Proposal {key}: Evidence line is empty or missing")
+        rows.append({"id": key, "campaign": fields["Campaign"], "proposer": fields["Proposer"]})
+    return rows
 
 
 def marker(rows):

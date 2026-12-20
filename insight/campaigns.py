@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 import yaml
 
-from insight import ORGAN_ROOT
+from insight import ORGAN_ROOT, card
 from insight.theme import theme
 
 URL = "https://github.com/PyAutoLabs/PyAutoInsight/blob/main/"
@@ -24,10 +24,17 @@ STATUSES = {
     "parked",
     "needs-decision",
     "needs-slicing",
+    "awaiting-compute-go",
+    "awaiting-ruling",
     "complete",
     "superseded",
 }
 CLOSED = {"complete", "superseded"}
+# Parked by Adaptation; only the named human act resumes each (never Adaptation itself).
+PARKED = {
+    "awaiting-compute-go": "waits for the human's /go on its RAL packet",
+    "awaiting-ruling": "waits for the human's ruling on a proposed verdict",
+}
 PROMPT = (
     "Use PyAutoInsight as the home for inference work in this ongoing chat. Read "
     "PyAutoInsight/AGENTS.md and CHECKIN.md, then the campaign ledger, relevant tasks and "
@@ -122,6 +129,10 @@ def load(root: Path = ORGAN_ROOT) -> dict:
             or not path.is_file()
         ):
             raise CampaignError(f"{task['id']}: missing or unsafe task path")
+        try:
+            card.read(path)
+        except card.CardError as exc:
+            raise CampaignError(f"{task['id']}: {exc}") from exc
     stamp = data.get("last_checkin")
     if stamp is not None:
         from insight.summary import parse_utc
@@ -139,6 +150,15 @@ def load(root: Path = ORGAN_ROOT) -> dict:
         ):
             raise CampaignError("last_checkin requires durable report")
     return data
+
+
+def cards(data: dict, root: Path = ORGAN_ROOT) -> dict[str, dict | None]:
+    """Each task's validated campaign card (None when its file has none); shape only."""
+    return {t["id"]: card.read(Path(root) / t["path"]) for t in data["tasks"]}
+
+
+def _legend() -> str:
+    return "Parked statuses: " + " ".join(f"{k} {v}." for k, v in PARKED.items())
 
 
 def marker(data: dict) -> str:
@@ -172,6 +192,8 @@ def markdown(data: dict) -> str:
         if c["status"] in CLOSED:
             continue
         title = f"[{_md(c['title'])}]({c['evidence']})" if c.get("evidence") else _md(c["title"])
+        if c["status"] in PARKED:
+            title += f" — {c['status']}"
         rows.append(f"| {title} | {_md(c.get('recent_progress', 'unknown'))} | {_md(c['next'])} |")
     rows += [
         "",
@@ -188,6 +210,8 @@ def markdown(data: dict) -> str:
     rows += [
         "",
         "[Ledger](" + URL + "campaigns.yaml)",
+        "",
+        _legend(),
         "",
         "## Inference Results",
         "",
@@ -208,6 +232,8 @@ def render_html(data: dict, work_links=(), refreshed_at=None) -> str:
             if c.get("evidence")
             else e(c["title"])
         )
+        if c["status"] in PARKED:
+            title += f" — {e(c['status'])}"
         campaigns.append(
             f"<tr><td>{title}</td><td>{e(c.get('recent_progress', 'unknown'))}</td><td>{e(c['next'])}</td></tr>"
         )
@@ -253,7 +279,7 @@ def render_html(data: dict, work_links=(), refreshed_at=None) -> str:
         )
         + '<h2 id="tasks">Active tasks</h2>'
         + table(["Task", "Campaign", "Status", "Priority", "Next steps"], tasks, "task-table")
-        + f'<p><a href="{URL}campaigns.yaml">Ledger</a></p><h2 id="evidence">Inference Results</h2>'
+        + f'<p><a href="{URL}campaigns.yaml">Ledger</a></p><p class="muted">{e(_legend())}</p><h2 id="evidence">Inference Results</h2>'
     )
 
 

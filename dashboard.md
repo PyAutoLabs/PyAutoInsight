@@ -59,6 +59,8 @@ Last check-in: 2026-10-18T17:00:00Z.
 
 [Ledger](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/campaigns.yaml)
 
+Parked statuses: awaiting-compute-go waits for the human's /go on its RAL packet. awaiting-ruling waits for the human's ruling on a proposed verdict.
+
 ## Inference Results
 
 
