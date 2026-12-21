@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:f90604b05c5931d1735105f5fc06ee79fa332ac162101ee986be2ed8b5571f7e -->
+<!-- insight-inputs:4085691305dbb09a12d89874d24dcef697ed8adb822e65b21cac31ba374bc710 -->
 
 | Where | Count |
 |---|---:|
@@ -68,13 +68,13 @@ Parked statuses: awaiting-compute-go waits for the human's /go on its RAL packet
 ## Inference Results
 
 
-<!-- insight:instance name=lens receipt=7dc6997f099785b7ed09fa653a94c0e6c41ef4e3 outcome=ok shown=7dc6997f099785b7ed09fa653a94c0e6c41ef4e3 -->
+<!-- insight:instance name=lens receipt=3e4566bae1041691cbbbd977b5db05937e0f444a outcome=ok shown=3e4566bae1041691cbbbd977b5db05937e0f444a -->
 ### autolens_inference
-Capture source branch: main; revision: 7dc6997f099785b7ed09fa653a94c0e6c41ef4e3; fetched 2026-12-20T15:58:19Z; latest attempt 2026-12-20T15:58:19Z.
+Capture source branch: main; revision: 3e4566bae1041691cbbbd977b5db05937e0f444a; fetched 2026-12-21T09:45:57Z; latest attempt 2026-12-21T09:45:57Z.
 
-<!-- insight:instance name=fit receipt=40f75cd112f7ccbd504f41050bbecdf6fc9f1241 outcome=ok shown=40f75cd112f7ccbd504f41050bbecdf6fc9f1241 -->
+<!-- insight:instance name=fit receipt=fddfcdc753aac39558194810f6cbce26ac794377 outcome=ok shown=fddfcdc753aac39558194810f6cbce26ac794377 -->
 ### autofit_inference
-Capture source branch: main; revision: 40f75cd112f7ccbd504f41050bbecdf6fc9f1241; fetched 2026-12-20T15:58:20Z; latest attempt 2026-12-20T15:58:20Z.
+Capture source branch: main; revision: fddfcdc753aac39558194810f6cbce26ac794377; fetched 2026-12-21T09:45:59Z; latest attempt 2026-12-21T09:45:59Z.
 
 ### Comparison problems
 
