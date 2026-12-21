@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:9548cc2d82dba36b0a83d4f52a4b9e2868934df3aa830ec2264923e2f206fa72 -->
+<!-- insight-inputs:f90604b05c5931d1735105f5fc06ee79fa332ac162101ee986be2ed8b5571f7e -->
 
 | Where | Count |
 |---|---:|
@@ -10,7 +10,7 @@
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
-<!-- insight-campaigns:1fd67b6a1069b79c404871c1de4098fa251c768f96ab9c46e9a438545bb7dca0 -->
+<!-- insight-campaigns:01827cce4c22ba55dbee495c1f245f153415cb07c537837f74d8aa67f52f545e -->
 ## Check in on all inference work
 
 Copy this into one chat. Add a campaign focus or idea before or after it, or leave it unchanged.
@@ -46,6 +46,7 @@ Last check-in: 2026-10-18T17:00:00Z.
 | [Hierarchical slope recovery at scale](https://github.com/PyAutoLabs/PyAutoCortex/blob/5fa4eb98d10ba1297dd13d950a6a122bd504a5c7/projects/slope_hierarchy_scale.md) | 2026-10-23 reconciled against Cortex 5fa4eb98: N=25 graphical baselines in — joint NUTS (342350_0) mean 1.994 [1.976, 2.014], sigma 0.087 [0.074, 0.104] vs truth 2.0/0.1; per-lens naive parent 1.999/0.089. The EP arm returned the prior on the Laplace projection (343299: hierarchical factor 0/50 SUCCESS). The cure PyAutoFit#1656 (projection=moments) is released in 2026.10.7.1. | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the N=25 EP arm with projection=moments on a private PyAutoFit checkout on RAL and compare its scatter against the NUTS baseline (human-gated); write the NUTS summary JSON offline from z_vault/sample_n25_seed42 samples.csv. |
 | [IC50 EP and graphical scale ladder](https://github.com/PyAutoLabs/PyAutoCortex/blob/5fa4eb98d10ba1297dd13d950a6a122bd504a5c7/projects/ic50_workspace.md) | 2026-10-23 reconciled against Cortex 5fa4eb98: EP passes N=5/10/25 (coef_mean within 3 sigma; 26/50/140 s per sweep) and died at N=50 on a projection assert, now cured by PyAutoFit#1655 (ProjectionException recovery, released 2026.10.7.1). Graphical is cheaper but overconfident beyond N=25; EP hill_coef widths are not yet comparable because util.py reports factor-message widths. | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the EP ladder on a private PyAutoFit checkout with output on and a fixed seed, report hill_coef widths from the mean field (human-gated), then give ep_lbfgs_jax a witness as the scale lever. |
 | [multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem](https://github.com/PyAutoLabs/autolens_inference/pull/78) | autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150 and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both live500 Nautilus legs and one NSS leg failed (SystemExit 143). | Fix the label swap of the two same-redshift MGE sources (autolens_inference#79) before reading per-source truth offsets; decide which NSS settings to carry forward; phase 2 adds fixed-stage problems so the Nautilus-only SLaM setups gain a second sampler on the Inference Results table. |
+| [gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release](https://github.com/PyAutoLabs/autofit_inference/blob/abd90371cf0176f1a3c6e6f7a700c1c8a672b299/catalogue/search_catalogue.json) | Card approved by the human in chat 2026-12-20 (&quot;Approve the card&quot;). Needs the autofit_inference --release-check mode (autofit_inference#23) merged before it can run. | One local step (Adaptation, first live campaign): run task nss_blend_release_check (af.NSS n_live_200_mcmc_steps_50 on gaussian_x3_blend data_seed1, 30 seeds at PyAutoFit 2026.12.20.1, --release-check), open the results PR, then the card&#x27;s frozen protocol proposes the verdict. |
 
 ## Active tasks
 
@@ -58,6 +59,7 @@ Last check-in: 2026-10-18T17:00:00Z.
 | [Expectation Propagation Scale-Up — Scoping](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/ep_scoping.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile completed wrapper work and Pulse profiling ownership before selecting a bounded remaining inference phase. |
 | [Graphical Model Scale-Up — Scoping](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/graphical_scoping.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile current Cortex scale results and library dependencies; select one bounded inference phase with a witness. |
 | [NUTS/HMC trial on validated likelihoods](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/gradient_sampler_validated_likelihoods.md) | point-source-admission | parked | normal | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: An unscoped idea, not permission to submit: reconcile point-source admission with imaging and weak-lensing candidate targets. |
+| [gaussian_x3 release check: NSS 50-step on the blend at PyAutoFit 2026.12.20.1](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/nss_blend_release_check.md) | gaussian-x3-release-drift | ready | normal | Run 30 seeds locally with --release-check (after autofit_inference#23 merges), commit rows under results/release_checks/pyautofit_2026.12.20.1/ and open the results PR. |
 
 [Ledger](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/campaigns.yaml)
 
