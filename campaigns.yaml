@@ -140,11 +140,11 @@ campaigns:
   title: 'gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release'
   status: awaiting-ruling
   updated: '2026-12-22'
-  next: 'One local step (Adaptation, first live campaign): run task nss_blend_release_check (af.NSS n_live_200_mcmc_steps_50 on gaussian_x3_blend data_seed1, 30 seeds at PyAutoFit 2026.12.20.1, --release-check), open the results PR, then the card''s frozen protocol proposes the verdict.'
-  recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). Needs the autofit_inference --release-check mode (autofit_inference#23) merged before it can run.'
-  blockers: 'autofit_inference#23 (--release-check) must merge first; wave-2 runs off the pin are refused without it.'
+  next: 'The run is done and a verdict is proposed in proposals/gaussian-x3-release-drift-nss-blend-release-check.md. The human rules on it.'
+  recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). autofit_inference PR #24 (merged 2026-12-21, closing #23) added --release-check. The step ran 2026-12-21 and its results merged the same day in autofit_inference PR #25: 30 runs planned, 22 judged, 12 accepted; the 30-minute limit stopped the rest.'
+  blockers: 'none for the run; no verdict has been ruled.'
   job_status: none — local only, no RAL compute
-  evidence: https://github.com/PyAutoLabs/autofit_inference/blob/abd90371cf0176f1a3c6e6f7a700c1c8a672b299/catalogue/search_catalogue.json
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
   project: autofit_inference
 tasks:
 - id: multi_galaxy_hard_nss_phase1
@@ -274,9 +274,9 @@ tasks:
 - id: nss_blend_release_check
   campaign: gaussian-x3-release-drift
   title: 'gaussian_x3 release check: NSS 50-step on the blend at PyAutoFit 2026.12.20.1'
-  status: ready
+  status: complete
   priority: normal
   path: tasks/nss_blend_release_check.md
-  updated: '2026-12-21'
-  next: 'Run 30 seeds locally with --release-check (after autofit_inference#23 merges), commit rows under results/release_checks/pyautofit_2026.12.20.1/ and open the results PR.'
-  evidence: https://github.com/PyAutoLabs/autofit_inference/issues/23
+  updated: '2026-12-22'
+  next: 'Run finished: 22 judged runs merged in autofit_inference PR #25, which meets the card''s stop rule. Only the verdict remains, and it belongs to the campaign.'
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25

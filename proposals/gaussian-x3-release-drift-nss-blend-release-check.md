@@ -42,6 +42,12 @@ So k = 12 of n = 22 (54.5 %).
 
 Leaving out the killed seed gives 12 of 21, which is also consistent.
 
+### The baseline pools five datasets
+
+The 158 of 250 (63 %) behind the cut-offs covers five datasets. This check ran on data seed 1 only, where
+wave 2 accepted 29 of 50 (58 %). So 54.5 % is closer to the like-for-like rate than the comparison with 63 % suggests.
+The card fixed its cut-offs from the pooled rate, so the rule and the verdict stand.
+
 ### What this result cannot show
 
 "Consistent" here means "not shown to be different". 22 runs could easily miss a real fall.
