@@ -364,6 +364,15 @@ the no-JavaScript fallback alongside the full Python suite. Campaign tables
 display only name, recent progress and next steps; the complete ledger remains
 authoritative.
 
+## Findings
+
+`knowledge/` holds short dated notes on what committed inference evidence shows, one
+file each. `knowledge/README.md` gives the format and says what belongs in PyAutoMemory,
+the project repository or Cortex instead. The page lists every note in its Findings block,
+newest first, and links to the file. `check` refuses a malformed note or a page that does not match
+the folder. It never judges a finding. A proposed verdict is not a finding until the
+human has ruled on it.
+
 ## Decision History
 
 `decisions.yaml` indexes human-authored campaign summaries; `decisions/README.md`

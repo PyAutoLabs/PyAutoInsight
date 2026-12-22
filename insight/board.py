@@ -9,7 +9,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from insight import ORGAN_ROOT, campaigns, candidates, decisions, results, summary
+from insight import ORGAN_ROOT, campaigns, candidates, decisions, knowledge, results, summary
 from insight.theme import CSS, JS, theme
 
 PAGES_URL = "https://pyautolabs.github.io/PyAutoInsight/"
@@ -167,6 +167,7 @@ def render_html(views, now=None, campaign_data=None):
             navigation=[
                 {"href": "#campaigns", "label": "Active campaigns"},
                 {"href": "#evidence", "label": "Inference Results"},
+                {"href": "#findings", "label": "Findings"},
                 {"href": "#decision-history", "label": "Decision History"},
                 {"href": "#sampler-candidates", "label": "Sampler candidates"},
             ],
@@ -183,6 +184,7 @@ def render_html(views, now=None, campaign_data=None):
         )
         + "".join(status_html(s, now) for s in views)
         + results.table_html(views)
+        + knowledge.render_html()
         + decisions.render_html()
         + candidates.render(candidates.load())
         + '</div><div id="inference-pages" hidden>'
@@ -226,7 +228,7 @@ def render_markdown(views, now=None, campaign_data=None):
         if s.doc is not None and not records(s):
             out.append("No measurements. An empty feed does not mean scientific success.")
     out += ["", "### Comparison problems", "", *results.markdown(views), ""]
-    out += ["", decisions.markdown()]
+    out += ["", knowledge.markdown(), "", decisions.markdown()]
     out += [
         "## Sampler candidates",
         "",

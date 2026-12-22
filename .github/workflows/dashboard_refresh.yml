@@ -38,6 +38,7 @@ on:
       - "campaigns.yaml"
       - "decisions.yaml"
       - "decisions/**"
+      - "knowledge/**"
       - "sampler_candidates.json"
       - "tasks/**"
       - "migration.yaml"

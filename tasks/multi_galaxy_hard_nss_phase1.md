@@ -36,6 +36,9 @@ PR #78 landed the N=40 sampler rows: Nautilus live150 and live500 (A100 jax_gpu,
 nine af.NSS settings, all on one model and dataset hash. Per-source truth offsets cannot be read
 until the label swap of the two same-redshift MGE sources (autolens_inference#79) is fixed.
 
+> **2026-12-22:** autolens_inference#79 is closed (PR #80, merged 2026-12-17), so step 1 is done. Phase 2's
+> fixed problems have also merged (PRs #82 and #89). The card above is unchanged.
+
 ## Steps
 
 1. Fix the label swap (autolens_inference#79) so each source's truth offset compares like with like.

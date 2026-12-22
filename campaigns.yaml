@@ -123,16 +123,21 @@ campaigns:
 - id: multi-galaxy-hard-samplers
   title: 'multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem'
   status: active
-  updated: '2026-12-09'
-  next: 'Fix the label swap of the two same-redshift MGE sources (autolens_inference#79) before reading
-    per-source truth offsets; decide which NSS settings to carry forward; phase 2 adds fixed-stage problems so
-    the Nautilus-only SLaM setups gain a second sampler on the Inference Results table.'
+  updated: '2026-12-22'
+  next: 'Read the per-source truth offsets of the #78 rows, now that the source labels are fixed; decide
+    which NSS settings to carry forward. Phase 2, the fixed single-search problems, is merged (autolens_inference
+    PRs #82 and #89).'
   recent_progress: 'autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150
     and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The
     Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both
-    live500 Nautilus legs and one NSS leg failed (SystemExit 143).'
-  blockers: 'Per-source truth offsets are unreliable until autolens_inference#79 is fixed. Nautilus GPU offload
-    of posterior derived quantities is open as autolens_inference#76.'
+    live500 Nautilus legs and one NSS leg failed (SystemExit 143). autolens_inference PR #80 (merged 2026-12-17,
+    closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone.
+    Phase 2: PR #82 (merged 2026-12-10) added eight fixed problems and PR #89 (merged 2026-12-22) ten pixelized ones, each
+    run with Nautilus and af.NSS. PR #90 (merged 2026-12-22) added pixelized multi_galaxy_hard setups: seven of eight
+    runs hit the 16 h limit, and it says the campaign stops here with no more GPU time planned (human, 2026-12-22).'
+  blockers: 'None for reading the truth offsets. The human should say whether the stop in PR #90 also covers
+    the GPU runs of task multi_galaxy_hard_nss_phase1. Nautilus GPU offload of posterior derived quantities is
+    still open as autolens_inference#76.'
   job_status: unknown — live scheduler not queried
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
   project: autolens_inference
@@ -146,6 +151,26 @@ campaigns:
   job_status: none — local only, no RAL compute
   evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
   project: autofit_inference
+- id: fit-known-answers
+  title: 'PyAutoFit searches against known answers: is the evidence right'
+  status: parked
+  updated: '2026-12-22'
+  next: 'One card is ready for a laptop: nss_evidence_bias_d20. To run it, the human sets this campaign to active and names insight:fit-known-answers in a shift brief.'
+  recent_progress: 'Card written 2026-12-22 (PyAutoInsight#57). Nothing has run.'
+  blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
+  job_status: none — nothing submitted
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+  project: autofit_inference
+- id: nss-release-pairing
+  title: 'Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed'
+  status: parked
+  updated: '2026-12-22'
+  next: 'One review of existing rows, nss_release_paired_review; it runs no search. To run it, the human sets this campaign to active and names insight:nss-release-pairing in a shift brief.'
+  recent_progress: 'Card written 2026-12-22 (PyAutoInsight#57). The rows have not been compared.'
+  blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
+  job_status: none — reads committed rows only
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+  project: autofit_inference
 tasks:
 - id: multi_galaxy_hard_nss_phase1
   campaign: multi-galaxy-hard-samplers
@@ -153,8 +178,8 @@ tasks:
   status: ready
   priority: normal
   path: tasks/multi_galaxy_hard_nss_phase1.md
-  updated: '2026-12-20'
-  next: 'Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card''s frozen criteria and name the NSS settings for phase 2.'
+  updated: '2026-12-22'
+  next: 'The source label swap is fixed (autolens_inference#79, closed by PR #80). Re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card''s frozen criteria and name the NSS settings for phase 2.'
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
 - id: multi_galaxy_hard_nautilus_live500_numba_cpu
   campaign: multi-galaxy-hard-samplers
@@ -280,3 +305,21 @@ tasks:
   updated: '2026-12-22'
   next: 'Run finished: 22 judged runs merged in autofit_inference PR #25, which meets the card''s stop rule. Only the verdict remains, and it belongs to the campaign.'
   evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
+- id: nss_evidence_bias_d20
+  campaign: fit-known-answers
+  title: 'Does NSS overestimate the evidence where the exact answer is known?'
+  status: ready
+  priority: normal
+  path: tasks/nss_evidence_bias_d20.md
+  updated: '2026-12-22'
+  next: '18 runs with new search seeds, about 25 minutes on the laptop. Waits for its campaign to be made active and named.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+- id: nss_release_paired_review
+  campaign: nss-release-pairing
+  title: 'Did the new release change NSS at all? Compare the same seeds'
+  status: ready
+  priority: normal
+  path: tasks/nss_release_paired_review.md
+  updated: '2026-12-22'
+  next: 'Read 21 committed pairs of rows; no search runs. Waits for its campaign to be made active and named.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
