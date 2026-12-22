@@ -138,8 +138,8 @@ campaigns:
   project: autolens_inference
 - id: gaussian-x3-release-drift
   title: 'gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release'
-  status: active
-  updated: '2026-12-21'
+  status: awaiting-ruling
+  updated: '2026-12-22'
   next: 'One local step (Adaptation, first live campaign): run task nss_blend_release_check (af.NSS n_live_200_mcmc_steps_50 on gaussian_x3_blend data_seed1, 30 seeds at PyAutoFit 2026.12.20.1, --release-check), open the results PR, then the card''s frozen protocol proposes the verdict.'
   recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). Needs the autofit_inference --release-check mode (autofit_inference#23) merged before it can run.'
   blockers: 'autofit_inference#23 (--release-check) must merge first; wave-2 runs off the pin are refused without it.'
