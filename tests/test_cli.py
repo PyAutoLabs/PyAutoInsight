@@ -66,3 +66,22 @@ def test_decision_only_change_requires_regeneration(
     assert "FAIL decisions" in capsys.readouterr().out
     assert cli.main([*base, "board", *flags]) == 0
     assert cli.main([*base, "check", *flags]) == 0
+
+
+def test_finding_only_change_requires_regeneration(
+    tmp_path, registry_file, fake_mind, web, monkeypatch, capsys
+):
+    from insight import knowledge
+
+    inst = registry.load(registry_file, mind=fake_mind)[0]
+    web.publish(inst.github, SHA_A, inst.summary_path, fixture_doc("lens_summary_v1.json"))
+    ingest.ingest(inst, tmp_path, now="2026-10-04T00:00:00Z")
+    base = ["--registry", str(registry_file)]
+    flags = ["--mind", str(fake_mind), "--out", str(tmp_path), "--offline"]
+    row = {"id": "a", "title": "A", "date": "2026-10-04", "finding": "F.", "url": "https://x/a"}
+    monkeypatch.setattr(knowledge, "load", lambda *a: [row])
+    assert cli.main([*base, "board", *flags]) == 0
+    assert cli.main([*base, "check", *flags]) == 0
+    monkeypatch.setattr(knowledge, "load", lambda *a: [{**row, "finding": "Changed."}])
+    assert cli.main([*base, "check", *flags]) == 1
+    assert "FAIL findings" in capsys.readouterr().out

@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from insight import ORGAN_ROOT, board, campaigns, decisions, ingest, registry
+from insight import ORGAN_ROOT, board, campaigns, decisions, ingest, knowledge, registry
 from insight import summary as summary_mod
 
 
@@ -188,6 +188,12 @@ def cmd_check(args) -> int:
         return 1
     print(f"ok   proposals: {len(proposed)} unindexed verdict proposal(s)")
     try:
+        findings = knowledge.load()
+    except ValueError as exc:
+        print(f"FAIL findings: {exc}")
+        return 1
+    print(f"ok   findings: {len(findings)} note(s) in knowledge/")
+    try:
         body_map = registry.load_body_map(args.mind)
         print(f"ok   body map: {registry.body_map_path(args.mind)}")
         instances = registry.load(args.registry, body_map=body_map)
@@ -254,6 +260,12 @@ def cmd_check(args) -> int:
         ):
             problems.append("decision history stale — regenerate board")
             print("FAIL decisions: dashboard does not match the decision index")
+        if (
+            knowledge.marker(findings) not in md.read_text()
+            or knowledge.marker(findings) not in page.read_text()
+        ):
+            problems.append("findings stale — regenerate board")
+            print("FAIL findings: dashboard does not match knowledge/")
         expected = campaigns.marker(campaign_data)
         digest = board.input_marker(views, campaign_data)
         if digest not in md.read_text() or digest not in page.read_text():

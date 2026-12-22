@@ -123,28 +123,49 @@ campaigns:
 - id: multi-galaxy-hard-samplers
   title: 'multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem'
   status: active
-  updated: '2026-12-09'
-  next: 'Fix the label swap of the two same-redshift MGE sources (autolens_inference#79) before reading
-    per-source truth offsets; decide which NSS settings to carry forward; phase 2 adds fixed-stage problems so
+  updated: '2026-12-22'
+  next: 'Read the per-source truth offsets of the #78 rows, now that the source labels are fixed; decide
+    which NSS settings to carry forward; phase 2 adds fixed-stage problems so
     the Nautilus-only SLaM setups gain a second sampler on the Inference Results table.'
   recent_progress: 'autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150
     and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The
     Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both
-    live500 Nautilus legs and one NSS leg failed (SystemExit 143).'
-  blockers: 'Per-source truth offsets are unreliable until autolens_inference#79 is fixed. Nautilus GPU offload
-    of posterior derived quantities is open as autolens_inference#76.'
+    live500 Nautilus legs and one NSS leg failed (SystemExit 143). autolens_inference PR #80 (merged 2026-12-17,
+    closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone.'
+  blockers: 'None for reading the truth offsets. Nautilus GPU offload of posterior derived quantities is
+    still open as autolens_inference#76.'
   job_status: unknown — live scheduler not queried
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
   project: autolens_inference
 - id: gaussian-x3-release-drift
   title: 'gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release'
   status: active
-  updated: '2026-12-21'
-  next: 'One local step (Adaptation, first live campaign): run task nss_blend_release_check (af.NSS n_live_200_mcmc_steps_50 on gaussian_x3_blend data_seed1, 30 seeds at PyAutoFit 2026.12.20.1, --release-check), open the results PR, then the card''s frozen protocol proposes the verdict.'
-  recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). Needs the autofit_inference --release-check mode (autofit_inference#23) merged before it can run.'
-  blockers: 'autofit_inference#23 (--release-check) must merge first; wave-2 runs off the pin are refused without it.'
+  updated: '2026-12-22'
+  next: 'The run is done. The card''s frozen protocol proposes a verdict in its own PR, then the human rules on it.'
+  recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). autofit_inference PR #24 (merged 2026-12-21, closing #23) added --release-check. The step ran 2026-12-21 and its results merged the same day in autofit_inference PR #25: 30 runs planned, 22 judged, 12 accepted; the 30-minute limit stopped the rest.'
+  blockers: 'none for the run; no verdict has been ruled.'
   job_status: none — local only, no RAL compute
-  evidence: https://github.com/PyAutoLabs/autofit_inference/blob/abd90371cf0176f1a3c6e6f7a700c1c8a672b299/catalogue/search_catalogue.json
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
+  project: autofit_inference
+- id: fit-known-answers
+  title: 'PyAutoFit searches against known answers: are the error bars and evidences right'
+  status: parked
+  updated: '2026-12-22'
+  next: 'Two cards are ready for a laptop: separated_truth_recovery, then nss_evidence_bias_d20. To run one, the human sets this campaign to active and names insight:fit-known-answers in a shift brief. truth_recovery_ral is deferred and also needs a RAL go.'
+  recent_progress: 'Cards written 2026-12-22 (PyAutoInsight#57). Nothing has run.'
+  blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
+  job_status: none — nothing submitted
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+  project: autofit_inference
+- id: nss-release-pairing
+  title: 'Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed'
+  status: parked
+  updated: '2026-12-22'
+  next: 'One review of existing rows, nss_release_paired_review; it runs no search. To run it, the human sets this campaign to active and names insight:nss-release-pairing in a shift brief.'
+  recent_progress: 'Card written 2026-12-22 (PyAutoInsight#57). The rows have not been compared.'
+  blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
+  job_status: none — reads committed rows only
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
   project: autofit_inference
 tasks:
 - id: multi_galaxy_hard_nss_phase1
@@ -153,8 +174,8 @@ tasks:
   status: ready
   priority: normal
   path: tasks/multi_galaxy_hard_nss_phase1.md
-  updated: '2026-12-20'
-  next: 'Fix the same-redshift source label swap (autolens_inference#79), re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card''s frozen criteria and name the NSS settings for phase 2.'
+  updated: '2026-12-22'
+  next: 'The source label swap is fixed (autolens_inference#79, closed by PR #80). Re-read the #78 rows to name candidate NSS settings (descriptive only), then confirm them in fresh GPU runs against Nautilus live500 under the card''s frozen criteria and name the NSS settings for phase 2.'
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
 - id: multi_galaxy_hard_nautilus_live500_numba_cpu
   campaign: multi-galaxy-hard-samplers
@@ -274,9 +295,45 @@ tasks:
 - id: nss_blend_release_check
   campaign: gaussian-x3-release-drift
   title: 'gaussian_x3 release check: NSS 50-step on the blend at PyAutoFit 2026.12.20.1'
-  status: ready
+  status: complete
   priority: normal
   path: tasks/nss_blend_release_check.md
-  updated: '2026-12-21'
-  next: 'Run 30 seeds locally with --release-check (after autofit_inference#23 merges), commit rows under results/release_checks/pyautofit_2026.12.20.1/ and open the results PR.'
-  evidence: https://github.com/PyAutoLabs/autofit_inference/issues/23
+  updated: '2026-12-22'
+  next: 'Run finished: 22 judged runs merged in autofit_inference PR #25, which meets the card''s stop rule. Only the verdict remains, and it belongs to the campaign.'
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
+- id: separated_truth_recovery
+  campaign: fit-known-answers
+  title: 'Are NSS error bars the right size when the truth is known?'
+  status: ready
+  priority: normal
+  path: tasks/separated_truth_recovery.md
+  updated: '2026-12-22'
+  next: '18 runs on new simulated datasets, about 25 minutes on the laptop. Waits for its campaign to be made active and named.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+- id: nss_evidence_bias_d20
+  campaign: fit-known-answers
+  title: 'Does NSS overestimate the evidence where the exact answer is known?'
+  status: ready
+  priority: normal
+  path: tasks/nss_evidence_bias_d20.md
+  updated: '2026-12-22'
+  next: '18 runs with new search seeds, about 25 minutes on the laptop. Waits for its campaign to be made active and named.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+- id: truth_recovery_ral
+  campaign: fit-known-answers
+  title: 'Are the error bars right to within 10 %, on the hard problem too? (RAL, deferred)'
+  status: parked
+  priority: normal
+  path: tasks/truth_recovery_ral.md
+  updated: '2026-12-22'
+  next: 'Deferred: about 120 CPU-hours on RAL. Read separated_truth_recovery first, then the human decides.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+- id: nss_release_paired_review
+  campaign: nss-release-pairing
+  title: 'Did the new release change NSS at all? Compare the same seeds'
+  status: ready
+  priority: normal
+  path: tasks/nss_release_paired_review.md
+  updated: '2026-12-22'
+  next: 'Read 21 committed pairs of rows; no search runs. Waits for its campaign to be made active and named.'
+  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
