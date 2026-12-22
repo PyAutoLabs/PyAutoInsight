@@ -12,7 +12,8 @@ card:
     listed. Unclear if fewer than 15 runs complete, or if any run is more than 3 nat from
     the exact value, since the mean then rests on a few failed runs. The pilot's seeds 0-9
     suggested this question and are not used. Frozen at this card's commit, before any of
-    these runs exists.
+    these runs exists. Every row must record one and the same PyAutoFit commit; if they do
+    not, the result is unclear.
   stop: >-
     The 18 runs (or at least 15, if the time limit cut them short) are merged and judged,
     or the human parks it.
@@ -50,11 +51,12 @@ Here ln Z is exact.
 The 10 pilot runs on this problem were all accepted, because the test allows 1 nat. But their ln Z
 averaged 0.40 nat too high, with a scatter of 0.31. That was noticed after the
 fact, so it is a reason to test with new seeds, not a result. A bias matters because averaging more runs
-does not remove it. At 50 parameters the same settings failed all 10 runs.
+does not remove it. At 50 parameters the same settings failed all 10 runs, with
+ln Z 14 to 18 nat too high.
 
-- **If yes:** the number of steps should grow with the number of parameters, and NSS evidences at
-  these settings should not be averaged to gain precision.
-- **If no:** the scatter is random, and averaging a few runs is a cheap fix.
+- **If yes:** NSS evidences at these settings should not be averaged to gain precision, even on a problem
+  where every run is accepted. This would not say why. Finding the cause needs runs with other settings.
+- **If no:** ln Z is not too high by an amount that matters here, and averaging a few runs is a cheap way to reduce the scatter.
 
 ## Steps
 
@@ -68,7 +70,8 @@ does not remove it. At 50 parameters the same settings failed all 10 runs.
 
    This family has no `--release-check` mode, so the rows are stamped `pilot: true`. They are not pilot
    rows. Keep them outside `results/searches/` so that no catalogue or accounting reads them.
-2. Commit the rows and a table of seed and `d`, then open the results PR. Record the PyAutoFit commit.
+2. Commit the rows and a table of seed and `d`, then open the results PR. Record the PyAutoFit commit,
+   and do not update PyAutoFit between runs.
 3. After the human merges it, apply the card's protocol and propose the verdict.
 
 ## How many runs are enough

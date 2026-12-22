@@ -1,4 +1,4 @@
-# An acceptance-rate check needs about 100 runs, not 30
+# Seeing acceptance fall from 63 % to 40 % needs about 100 runs, not 30
 
 Date: 2026-12-22
 Finding: When an acceptance rate is tested with a 95 % interval, a fall from 63 % to 40 % is missed more than half the time with 30 runs, and about 6 % of the time with 100.
@@ -14,6 +14,8 @@ interval of the new runs lies below 0.571. These are exact binomial sums for a t
 | 30 | 11 or fewer | 57 % |
 | 50 | 21 or fewer | 33 % |
 | 100 | 47 or fewer | 6 % |
+
+A smaller fall needs far more. With 100 runs, a fall to 50 % is still missed 69 % of the time.
 
 Accepted or rejected is a coarse measure. When 100 runs do not fit, test a number each run
 produces, such as the error in ln Z, or compare runs that share a seed.

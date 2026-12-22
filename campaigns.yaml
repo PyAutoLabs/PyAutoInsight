@@ -125,14 +125,18 @@ campaigns:
   status: active
   updated: '2026-12-22'
   next: 'Read the per-source truth offsets of the #78 rows, now that the source labels are fixed; decide
-    which NSS settings to carry forward; phase 2 adds fixed-stage problems so
-    the Nautilus-only SLaM setups gain a second sampler on the Inference Results table.'
+    which NSS settings to carry forward. Phase 2, the fixed single-search problems, is merged (autolens_inference
+    PRs #82 and #89).'
   recent_progress: 'autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150
     and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The
     Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both
     live500 Nautilus legs and one NSS leg failed (SystemExit 143). autolens_inference PR #80 (merged 2026-12-17,
-    closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone.'
-  blockers: 'None for reading the truth offsets. Nautilus GPU offload of posterior derived quantities is
+    closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone.
+    Phase 2: PR #82 (merged 2026-12-10) added eight fixed problems and PR #89 (merged 2026-12-22) ten pixelized ones, each
+    run with Nautilus and af.NSS. PR #90 (merged 2026-12-22) added pixelized multi_galaxy_hard setups: seven of eight
+    runs hit the 16 h limit, and it says the campaign stops here with no more GPU time planned (human, 2026-12-22).'
+  blockers: 'None for reading the truth offsets. The human should say whether the stop in PR #90 also covers
+    the GPU runs of task multi_galaxy_hard_nss_phase1. Nautilus GPU offload of posterior derived quantities is
     still open as autolens_inference#76.'
   job_status: unknown — live scheduler not queried
   evidence: https://github.com/PyAutoLabs/autolens_inference/pull/78
@@ -148,11 +152,11 @@ campaigns:
   evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
   project: autofit_inference
 - id: fit-known-answers
-  title: 'PyAutoFit searches against known answers: are the error bars and evidences right'
+  title: 'PyAutoFit searches against known answers: is the evidence right'
   status: parked
   updated: '2026-12-22'
-  next: 'Two cards are ready for a laptop: separated_truth_recovery, then nss_evidence_bias_d20. To run one, the human sets this campaign to active and names insight:fit-known-answers in a shift brief. truth_recovery_ral is deferred and also needs a RAL go.'
-  recent_progress: 'Cards written 2026-12-22 (PyAutoInsight#57). Nothing has run.'
+  next: 'One card is ready for a laptop: nss_evidence_bias_d20. To run it, the human sets this campaign to active and names insight:fit-known-answers in a shift brief.'
+  recent_progress: 'Card written 2026-12-22 (PyAutoInsight#57). Nothing has run.'
   blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
   job_status: none — nothing submitted
   evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
@@ -301,15 +305,6 @@ tasks:
   updated: '2026-12-22'
   next: 'Run finished: 22 judged runs merged in autofit_inference PR #25, which meets the card''s stop rule. Only the verdict remains, and it belongs to the campaign.'
   evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
-- id: separated_truth_recovery
-  campaign: fit-known-answers
-  title: 'Are NSS error bars the right size when the truth is known?'
-  status: ready
-  priority: normal
-  path: tasks/separated_truth_recovery.md
-  updated: '2026-12-22'
-  next: '18 runs on new simulated datasets, about 25 minutes on the laptop. Waits for its campaign to be made active and named.'
-  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
 - id: nss_evidence_bias_d20
   campaign: fit-known-answers
   title: 'Does NSS overestimate the evidence where the exact answer is known?'
@@ -318,15 +313,6 @@ tasks:
   path: tasks/nss_evidence_bias_d20.md
   updated: '2026-12-22'
   next: '18 runs with new search seeds, about 25 minutes on the laptop. Waits for its campaign to be made active and named.'
-  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
-- id: truth_recovery_ral
-  campaign: fit-known-answers
-  title: 'Are the error bars right to within 10 %, on the hard problem too? (RAL, deferred)'
-  status: parked
-  priority: normal
-  path: tasks/truth_recovery_ral.md
-  updated: '2026-12-22'
-  next: 'Deferred: about 120 CPU-hours on RAL. Read separated_truth_recovery first, then the human decides.'
   evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
 - id: nss_release_paired_review
   campaign: nss-release-pairing

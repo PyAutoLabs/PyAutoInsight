@@ -10,6 +10,7 @@ import hashlib
 import html
 import json
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -25,6 +26,8 @@ def _note(path: Path) -> dict:
     key = path.stem
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key):
         raise ValueError(f"Finding {key}: file name must be lowercase kebab-case")
+    if path.is_symlink():
+        raise ValueError(f"Finding {key}: must be a real file, not a link")
     try:
         content = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
@@ -37,6 +40,10 @@ def _note(path: Path) -> dict:
     fields = dict(found)
     if len(found) != len(FIELDS) or not all(fields.get(name) for name in FIELDS):
         raise ValueError(f"Finding {key}: needs exactly one nonempty {', '.join(FIELDS)} line each")
+    for name, text in (("title", title), ("Finding", fields["Finding"])):
+        # Cc and Cf cover control and bidirectional characters, Zl and Zp line breaks.
+        if any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") for c in text):
+            raise ValueError(f"Finding {key}: {name} has a control or invisible character")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields["Date"]):
         raise ValueError(f"Finding {key}: Date must be YYYY-MM-DD")
     try:
@@ -61,7 +68,10 @@ def _note(path: Path) -> dict:
 
 def load(root: Path = ORGAN_ROOT) -> list[dict]:
     """Every valid note, newest first; ``README.md`` is not one. Raises ``ValueError``."""
-    paths = (p for p in (Path(root) / "knowledge").glob("*.md") if p.name != "README.md")
+    folder = Path(root) / "knowledge"
+    if folder.is_symlink():
+        raise ValueError("Findings: knowledge/ must be a real folder, not a link")
+    paths = (p for p in folder.glob("*.md") if p.name != "README.md")
     return sorted((_note(p) for p in paths), key=lambda r: (r["date"], r["id"]), reverse=True)
 
 

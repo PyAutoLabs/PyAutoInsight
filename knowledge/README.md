@@ -38,4 +38,4 @@ Evidence: <https links or repo paths, separated by spaces>
 ```
 
 `Date:` is the day the evidence was committed. `pyauto-insight check` refuses a note that
-does not follow this format. It checks the shape only, never whether the finding is right.
+does not follow this format, is a link to another file, or has invisible characters in its title or finding. It checks the shape only, never whether the finding is right.

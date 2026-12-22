@@ -13,8 +13,12 @@ PyAutoFit `df6d218f`, judged under `gaussian_x3@2`.
 | Blended | Nautilus, 100 live points (numpy) | 250 of 250 | 247 s |
 | Separated | NSS, 200 live points, 50 steps | 210 of 250 | 24 s |
 
-Almost every NSS rejection is on ln Z, which missed the reference by more than 1 nat: 90 of 92 on
-the blend and 40 of 40 on the separated problem. If you need only the posterior, the 63 % understates NSS.
+NSS fails on ln Z. All 92 rejected blend runs missed the reference ln Z by more than 1 nat, and 90 of them failed on that
+alone. All 40 rejections on the separated problem were on ln Z alone. If you need only the posterior, the
+63 % understates NSS.
+
+**It can also fail badly.** Two blend runs (data seed 2, search seeds 37 and 46) ended at ln Z of about -2379 and
+-2374, where the reference is about 128. Their posteriors were wrong too. Run more than one seed.
 
 **What this does not show.** The reference ln Z comes from long Nautilus runs, not from an exact
 answer. It covers one PyAutoFit revision and a 10-parameter toy problem.

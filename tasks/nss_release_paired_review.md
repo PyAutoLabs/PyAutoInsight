@@ -10,7 +10,8 @@ card:
     pairs agree within 0.01 nat. Otherwise unclear: the two sets ran on different machines
     (laptop and RAL), so a mismatch may be rounding that grew, not a change in the search. This review
     can never read no. Seed 0 was already known to agree when this card was written; the
-    other 20 pairs had not been compared. Frozen at this card's commit.
+    other 20 pairs had not been compared. Also known: wave 2 accepted 12 of these 21 seeds,
+    the same total as the release check. Frozen at this card's commit.
   stop: The 21 differences are tabled, merged and judged, or the human parks it.
   compute: {packets: 0, partition: none, cpu-hours: 0, gpu-hours: 0}
   limits: {wall-minutes: 5, memory-gb: 2, threads: 1}
@@ -45,6 +46,11 @@ This does not rule on `gaussian-x3-release-drift`. That campaign keeps its own f
 2. Table seed, both values and the difference. Commit the table under
    `results/local_checks/nss_release_paired_review/` and open the results PR.
 3. After the human merges it, apply the card's protocol and propose the verdict.
+
+## What was already known
+
+Wave 2 accepted 12 of search seeds 0-20 on this dataset, and so did the release check. Equal totals fit
+"nothing changed", but they do not show that the same seeds passed. Seed 0 was also known to give the same ln Z.
 
 ## Could the pairs agree by chance?
 
