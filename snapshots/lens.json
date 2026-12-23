@@ -3,8 +3,8 @@
   "repo": "autolens_inference",
   "github": "PyAutoLabs/autolens_inference",
   "summary_path": "dashboard/catalogue.json",
-  "commit": "284f8c0e5dae19a37dd3ec1a2a854423c189ab5f",
-  "fetched_at": "2026-12-22T18:29:07Z",
+  "commit": "8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be",
+  "fetched_at": "2026-12-23T10:05:55Z",
   "summary": {
     "comparison_policy": {
       "id": "declared-target-seed-stage-v1",
@@ -35,7 +35,7 @@
     },
     "evidence_updated_at": null,
     "evidence_updated_at_reason": "Legacy result rows do not record measurement timestamps",
-    "generated_at": "2026-12-22T16:41:21Z",
+    "generated_at": "2026-12-23T00:30:29Z",
     "generation_basis": "Source commit timestamp; not a measurement or check-in time",
     "limitations": [
       "No scientific acceptance or convergence inferred from process completion; acceptance is accepted only where a declared human ruling of record names the run and its fit-quality criterion holds (scientific.reason)",
@@ -363,7 +363,7 @@
         "stage": "mass_total[1]"
       }
     ],
-    "producer_revision": "a043a551fe9f96aab955d128e0dbdc1263ba6a62",
+    "producer_revision": "47e753fa95b34a04e551599620f110b124ba3362",
     "project": "autolens_inference",
     "records": [
       {
@@ -233459,9 +233459,18 @@
         "model_family": "delaunay_joint",
         "reference_record_id": null,
         "reference_record_id_reason": "No explicitly accepted current baseline with frozen model/prior identities"
+      },
+      {
+        "dataset_family": "multi_dataset",
+        "id": "multi_dataset/delaunay_joint_colour/hst_f160w",
+        "instrument": "hst_f160w",
+        "label": "HST F814W + F160W Delaunay joint multi-wavelength SLaM",
+        "model_family": "delaunay_joint_colour",
+        "reference_record_id": null,
+        "reference_record_id_reason": "No explicitly accepted current baseline with frozen model/prior identities"
       }
     ],
-    "source_commit": "a043a551fe9f96aab955d128e0dbdc1263ba6a62",
+    "source_commit": "47e753fa95b34a04e551599620f110b124ba3362",
     "valid_until": null,
     "version": 2
   }
