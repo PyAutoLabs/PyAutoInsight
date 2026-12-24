@@ -19,7 +19,7 @@ card:
   stop: One measured pair, or the human parks the task.
   compute: {packets: 1, partition: ral, cpu-hours: 8, gpu-hours: 0}
   proposer: samplers-faculty
-  routes: [insight, cortex]
+  routes: [insight, pulse]
 ```
 
 # Task
