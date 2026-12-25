@@ -109,7 +109,8 @@ def test_local_cards_wait_for_the_human():
         for t in data["tasks"]
         if t["campaign"] in ("fit-known-answers", "nss-release-pairing")
     }
-    assert status["fit-known-answers"] == status["nss-release-pairing"] == "parked"
+    # The human made nss-release-pairing active on 2026-12-25; the other still waits.
+    assert status["fit-known-answers"] == "parked"
     assert len(tasks) == 2 and all(tasks.values())
     assert [k for k, c in tasks.items() if c.get("kind") == "review"] == [
         "nss_release_paired_review"
