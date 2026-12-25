@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:1c6399d43a156834a98f2ca94d5e5bef9bb1a320431b8e5c808cd27e2394989b -->
+<!-- insight-inputs:385fbb43930356e2e6994d21bb9ebddb16ad23a10ca36e0646e004bfd6f7ada7 -->
 
 | Where | Count |
 |---|---:|
@@ -10,7 +10,7 @@
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
-<!-- insight-campaigns:b534360e59bd8c710e893a9190562a5b21090617c5167aeb45d3163aec4429b9 -->
+<!-- insight-campaigns:80184f46537a76504a9d6c52ace8d5325eefa2eb182dbc4fe73890804f00e1c5 -->
 ## Check in on all inference work
 
 Copy this into one chat. Add a campaign focus or idea before or after it, or leave it unchanged.
@@ -48,7 +48,7 @@ Last check-in: 2026-10-18T17:00:00Z.
 | [multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem](https://github.com/PyAutoLabs/autolens_inference/pull/78) | autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150 and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both live500 Nautilus legs and one NSS leg failed (SystemExit 143). autolens_inference PR #80 (merged 2026-12-17, closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone. Phase 2: PR #82 (merged 2026-12-10) added eight fixed problems and PR #89 (merged 2026-12-22) ten pixelized ones, each run with Nautilus and af.NSS. PR #90 (merged 2026-12-22) added pixelized multi_galaxy_hard setups: seven of eight runs hit the 16 h limit, and it says the campaign stops here with no more GPU time planned (human, 2026-12-22). | Read the per-source truth offsets of the #78 rows, now that the source labels are fixed; decide which NSS settings to carry forward. Phase 2, the fixed single-search problems, is merged (autolens_inference PRs #82 and #89). |
 | [gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release](https://github.com/PyAutoLabs/autofit_inference/pull/25) — awaiting-ruling | Card approved by the human in chat 2026-12-20 (&quot;Approve the card&quot;). autofit_inference PR #24 (merged 2026-12-21, closing #23) added --release-check. The step ran 2026-12-21 and its results merged the same day in autofit_inference PR #25: 30 runs planned, 22 judged, 12 accepted; the 30-minute limit stopped the rest. | The run is done and a verdict is proposed in proposals/gaussian-x3-release-drift-nss-blend-release-check.md. The human rules on it. |
 | [PyAutoFit searches against known answers: is the evidence right](https://github.com/PyAutoLabs/PyAutoInsight/issues/57) | Card written 2026-12-22 (PyAutoInsight#57). Nothing has run. | One card is ready for a laptop: nss_evidence_bias_d20. To run it, the human sets this campaign to active and names insight:fit-known-answers in a shift brief. |
-| [Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed](https://github.com/PyAutoLabs/PyAutoInsight/issues/57) | Card written 2026-12-22 (PyAutoInsight#57). The rows have not been compared. | One review of existing rows, nss_release_paired_review; it runs no search. To run it, the human sets this campaign to active and names insight:nss-release-pairing in a shift brief. |
+| [Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed](https://github.com/PyAutoLabs/autofit_inference/pull/26) | Made active by the human in chat 2026-12-25 for one cloud session. The 21 pairs are tabled in autofit_inference PR #26; no verdict is proposed yet. | The human merges autofit_inference PR #26. Then a verdict is proposed under the frozen protocol. |
 
 ## Active tasks
 
@@ -62,7 +62,7 @@ Last check-in: 2026-10-18T17:00:00Z.
 | [Graphical Model Scale-Up — Scoping](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/graphical_scoping.md) | graphical-ep | parked | high | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Reconcile current Cortex scale results and library dependencies; select one bounded inference phase with a witness. |
 | [NUTS/HMC trial on validated likelihoods](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/gradient_sampler_validated_likelihoods.md) | point-source-admission | parked | normal | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: An unscoped idea, not permission to submit: reconcile point-source admission with imaging and weak-lensing candidate targets. |
 | [Does NSS overestimate the evidence where the exact answer is known?](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/nss_evidence_bias_d20.md) | fit-known-answers | ready | normal | 18 runs with new search seeds, about 25 minutes on the laptop. Waits for its campaign to be made active and named. |
-| [Did the new release change NSS at all? Compare the same seeds](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/nss_release_paired_review.md) | nss-release-pairing | ready | normal | Read 21 committed pairs of rows; no search runs. Waits for its campaign to be made active and named. |
+| [Did the new release change NSS at all? Compare the same seeds](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/tasks/nss_release_paired_review.md) | nss-release-pairing | ready | normal | The 21 pairs are tabled in autofit_inference PR #26. Judge them under the frozen protocol after it merges. |
 
 [Ledger](https://github.com/PyAutoLabs/PyAutoInsight/blob/main/campaigns.yaml)
 

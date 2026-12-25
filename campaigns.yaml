@@ -163,13 +163,13 @@ campaigns:
   project: autofit_inference
 - id: nss-release-pairing
   title: 'Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed'
-  status: parked
-  updated: '2026-12-22'
-  next: 'One review of existing rows, nss_release_paired_review; it runs no search. To run it, the human sets this campaign to active and names insight:nss-release-pairing in a shift brief.'
-  recent_progress: 'Card written 2026-12-22 (PyAutoInsight#57). The rows have not been compared.'
-  blockers: 'Parked until the human makes it active. Naming it in a brief is not enough while it is parked.'
+  status: active
+  updated: '2026-12-25'
+  next: 'The human merges autofit_inference PR #26. Then a verdict is proposed under the frozen protocol.'
+  recent_progress: 'Made active by the human in chat 2026-12-25 for one cloud session. The 21 pairs are tabled in autofit_inference PR #26; no verdict is proposed yet.'
+  blockers: 'autofit_inference PR #26 is not merged.'
   job_status: none — reads committed rows only
-  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/26
   project: autofit_inference
 tasks:
 - id: multi_galaxy_hard_nss_phase1
@@ -320,6 +320,6 @@ tasks:
   status: ready
   priority: normal
   path: tasks/nss_release_paired_review.md
-  updated: '2026-12-22'
-  next: 'Read 21 committed pairs of rows; no search runs. Waits for its campaign to be made active and named.'
-  evidence: https://github.com/PyAutoLabs/PyAutoInsight/issues/57
+  updated: '2026-12-25'
+  next: 'The 21 pairs are tabled in autofit_inference PR #26. Judge them under the frozen protocol after it merges.'
+  evidence: https://github.com/PyAutoLabs/autofit_inference/pull/26
