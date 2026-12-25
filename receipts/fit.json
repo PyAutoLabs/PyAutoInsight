@@ -3,10 +3,10 @@
   "repo": "autofit_inference",
   "github": "PyAutoLabs/autofit_inference",
   "branch": "main",
-  "resolved_commit": "d42a780cf3a0274ccd57eabb143bdf383d5495c9",
+  "resolved_commit": "028a9be12945e05e7c06a7e6e76ffe5b69edaf7c",
   "summary_path": "dashboard/summary.json",
   "source": "remote",
-  "fetched_at": "2026-12-21T12:48:32Z",
+  "fetched_at": "2026-12-25T10:59:35Z",
   "outcome": "ok",
   "schema": "inference-summary",
   "version": 3,
@@ -14,5 +14,5 @@
   "record_shards": 101,
   "errors": [],
   "cached_from": null,
-  "refreshed_at": "2026-12-25T09:07:17Z"
+  "refreshed_at": "2026-12-25T10:59:35Z"
 }
