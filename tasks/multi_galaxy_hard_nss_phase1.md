@@ -19,7 +19,7 @@ card:
     or the human parks it.
   compute: {packets: 2, partition: gpu, cpu-hours: 0, gpu-hours: 72}
   proposer: samplers-faculty
-  routes: [insight, cortex]
+  routes: [insight]
 ```
 
 # multi_galaxy_hard N=40: label-swap fix and the NSS settings to carry forward (phase 1)
@@ -38,6 +38,9 @@ until the label swap of the two same-redshift MGE sources (autolens_inference#79
 
 > **2026-12-22:** autolens_inference#79 is closed (PR #80, merged 2026-12-17), so step 1 is done. Phase 2's
 > fixed problems have also merged (PRs #82 and #89). The card above is unchanged.
+
+> **2026-12-24:** the card's `cortex` route was removed, because Adaptation no longer reports to
+> the Cortex (human decision). The hypothesis, protocol, stop rule and compute are unchanged.
 
 ## Steps
 
