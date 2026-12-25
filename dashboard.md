@@ -1,13 +1,13 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:bc8cc1bfb54479aa974c1a3fa18c523ff8a5459bb40792d2df58e5b895bdd037 -->
+<!-- insight-inputs:2d67b6dbff473501ddad5a6d0cb2b60897de65de487a9d8ef309249a0654eea7 -->
 
 | Where | Count |
 |---|---:|
 | [Projects](#evidence) | 2 |
 | [Records](#evidence) | 13937 |
 | [Comparisons](#evidence) | 0 |
-| [Cached](#evidence) | 1 |
+| [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
 <!-- insight-campaigns:80184f46537a76504a9d6c52ace8d5325eefa2eb182dbc4fe73890804f00e1c5 -->
@@ -71,11 +71,9 @@ Parked statuses: awaiting-compute-go waits for the human's /go on its RAL packet
 ## Inference Results
 
 
-<!-- insight:instance name=lens receipt=8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be outcome=unavailable shown=8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be -->
+<!-- insight:instance name=lens receipt=8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be outcome=ok shown=8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be -->
 ### autolens_inference
-Capture source branch: main; revision: 8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be; fetched 2026-12-23T10:05:55Z; latest attempt 2026-12-25T11:01:15Z.
-GET https://raw.githubusercontent.com/PyAutoLabs/autolens_inference/8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be/dashboard/catalogue.json: HTTP Error 503: Backend.max_conn reached
-Cached: original evidence and capture times retained.
+Capture source branch: main; revision: 8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be; fetched 2026-12-23T10:05:55Z; latest attempt 2026-12-25T11:12:45Z.
 
 <!-- insight:instance name=fit receipt=028a9be12945e05e7c06a7e6e76ffe5b69edaf7c outcome=ok shown=028a9be12945e05e7c06a7e6e76ffe5b69edaf7c -->
 ### autofit_inference

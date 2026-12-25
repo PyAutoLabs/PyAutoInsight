@@ -6,14 +6,12 @@
   "resolved_commit": "8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be",
   "summary_path": "dashboard/catalogue.json",
   "source": "remote",
-  "fetched_at": "2026-12-25T11:01:15Z",
-  "outcome": "unavailable",
-  "schema": null,
-  "version": null,
-  "record_count": null,
-  "errors": [
-    "GET https://raw.githubusercontent.com/PyAutoLabs/autolens_inference/8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be/dashboard/catalogue.json: HTTP Error 503: Backend.max_conn reached"
-  ],
-  "cached_from": "2026-12-23T10:05:55Z",
-  "refreshed_at": null
+  "fetched_at": "2026-12-25T11:12:45Z",
+  "outcome": "ok",
+  "schema": "inference-summary",
+  "version": 2,
+  "record_count": 964,
+  "errors": [],
+  "cached_from": null,
+  "refreshed_at": "2026-12-25T11:12:45Z"
 }
