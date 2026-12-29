@@ -3,6 +3,7 @@
 Campaign: gaussian-x3-release-drift
 Proposer: protocol
 Evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25 https://github.com/PyAutoLabs/autofit_inference/blob/d42a780cf3a0274ccd57eabb143bdf383d5495c9/results/release_checks/pyautofit_2026.12.20.1/judged.md https://github.com/PyAutoLabs/autofit_inference/tree/d42a780cf3a0274ccd57eabb143bdf383d5495c9/results/release_checks/pyautofit_2026.12.20.1/results/searches/gaussian_x3_blend/data_seed1/nss/n_live_200_mcmc_steps_50/local_jax_cpu_fp64_cache_warm https://github.com/PyAutoLabs/autofit_inference/blob/d42a780cf3a0274ccd57eabb143bdf383d5495c9/catalogue/search_catalogue.json
+Verdict: decisions/gaussian-x3-release-drift-nss-blend-release-check-verdict.md
 
 A proposal drafted by Adaptation's campaign step worker, not a decision: it is never indexed in `decisions.yaml`. Merging its PR means the human has read it; only the human's ruling, in their own words, makes it a verdict.
 

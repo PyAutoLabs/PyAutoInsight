@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:4c30511c8d433b75e039e1033254caaf3d7f3ebf8637ea5bf6c7b7be16ba7722 -->
+<!-- insight-inputs:08b59961a05514aa7695ddbbc9a912df130068e70c13136f6654b9291f2501d4 -->
 
 | Where | Count |
 |---|---:|
@@ -10,7 +10,7 @@
 | [Cached](#evidence) | 0 |
 | [Failed](#evidence) | 0 |
 
-<!-- insight-campaigns:80184f46537a76504a9d6c52ace8d5325eefa2eb182dbc4fe73890804f00e1c5 -->
+<!-- insight-campaigns:3f958ccbe306ac6a0e199fcdb741c053248e66a4e22628309710e2ab1f9156c0 -->
 ## Check in on all inference work
 
 Copy this into one chat. Add a campaign focus or idea before or after it, or leave it unchanged.
@@ -46,7 +46,6 @@ Last check-in: 2026-10-18T17:00:00Z.
 | [Hierarchical slope recovery at scale](https://github.com/PyAutoLabs/PyAutoCortex/blob/5fa4eb98d10ba1297dd13d950a6a122bd504a5c7/projects/slope_hierarchy_scale.md) | 2026-10-23 reconciled against Cortex 5fa4eb98: N=25 graphical baselines in — joint NUTS (342350_0) mean 1.994 [1.976, 2.014], sigma 0.087 [0.074, 0.104] vs truth 2.0/0.1; per-lens naive parent 1.999/0.089. The EP arm returned the prior on the Laplace projection (343299: hierarchical factor 0/50 SUCCESS). The cure PyAutoFit#1656 (projection=moments) is released in 2026.10.7.1. | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the N=25 EP arm with projection=moments on a private PyAutoFit checkout on RAL and compare its scatter against the NUTS baseline (human-gated); write the NUTS summary JSON offline from z_vault/sample_n25_seed42 samples.csv. |
 | [IC50 EP and graphical scale ladder](https://github.com/PyAutoLabs/PyAutoCortex/blob/5fa4eb98d10ba1297dd13d950a6a122bd504a5c7/projects/ic50_workspace.md) | 2026-10-23 reconciled against Cortex 5fa4eb98: EP passes N=5/10/25 (coef_mean within 3 sigma; 26/50/140 s per sweep) and died at N=50 on a projection assert, now cured by PyAutoFit#1655 (ProjectionException recovery, released 2026.10.7.1). Graphical is cheaper but overconfident beyond N=25; EP hill_coef widths are not yet comparable because util.py reports factor-message widths. | Parked 2026-12-09 (kept, not deleted); resume on a human go. Last next step: Rerun the EP ladder on a private PyAutoFit checkout with output on and a fixed seed, report hill_coef widths from the mean field (human-gated), then give ep_lbfgs_jax a witness as the scale lever. |
 | [multi_galaxy_hard N=40 (HST MGE): Nautilus versus af.NSS on one fixed single-search problem](https://github.com/PyAutoLabs/autolens_inference/pull/78) | autolens_inference PR #78 (merged 2026-12-07) landed the N=40 sampler rows: Nautilus live150 and live500 (A100 jax_gpu, numba_cpu) and nine af.NSS settings, all on one model and dataset hash. The Nautilus live150 run ends far below the likelihood at truth; four NSS settings at 250-500 live points reach it. Both live500 Nautilus legs and one NSS leg failed (SystemExit 143). autolens_inference PR #80 (merged 2026-12-17, closing #79) fixed the swapped source labels: two committed rows were relabelled and no run was redone. Phase 2: PR #82 (merged 2026-12-10) added eight fixed problems and PR #89 (merged 2026-12-22) ten pixelized ones, each run with Nautilus and af.NSS. PR #90 (merged 2026-12-22) added pixelized multi_galaxy_hard setups: seven of eight runs hit the 16 h limit, and it says the campaign stops here with no more GPU time planned (human, 2026-12-22). | Read the per-source truth offsets of the #78 rows, now that the source labels are fixed; decide which NSS settings to carry forward. Phase 2, the fixed single-search problems, is merged (autolens_inference PRs #82 and #89). |
-| [gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release](https://github.com/PyAutoLabs/autofit_inference/pull/25) — awaiting-ruling | Card approved by the human in chat 2026-12-20 (&quot;Approve the card&quot;). autofit_inference PR #24 (merged 2026-12-21, closing #23) added --release-check. The step ran 2026-12-21 and its results merged the same day in autofit_inference PR #25: 30 runs planned, 22 judged, 12 accepted; the 30-minute limit stopped the rest. | The run is done and a verdict is proposed in proposals/gaussian-x3-release-drift-nss-blend-release-check.md. The human rules on it. |
 | [PyAutoFit searches against known answers: is the evidence right](https://github.com/PyAutoLabs/PyAutoInsight/issues/57) | Card written 2026-12-22 (PyAutoInsight#57). Nothing has run. | One card is ready for a laptop: nss_evidence_bias_d20. To run it, the human sets this campaign to active and names insight:fit-known-answers in a shift brief. |
 | [Did PyAutoFit 2026.12.20.1 change NSS at all: compare the committed runs seed by seed](https://github.com/PyAutoLabs/autofit_inference/pull/26) | Made active by the human in chat 2026-12-25 for one cloud session. The 21 pairs are tabled in autofit_inference PR #26; no verdict is proposed yet. | The human merges autofit_inference PR #26. Then a verdict is proposed under the frozen protocol. |
 
@@ -148,9 +147,10 @@ Capture source branch: main; revision: 22f0cb0c6afc59e7e6fe2c6677339fd9694a03e1;
 - <a href="https://github.com/PyAutoLabs/PyAutoInsight/blob/main/knowledge/nss-error-bars-match-nautilus.md">NSS error bars match long Nautilus runs on three Gaussians</a> (2026-10-15): On the three-Gaussian problems the NSS error bars matched those from long Nautilus runs: the median ratio is 1.00 and the middle 90 % lie between 0.95 and 1.05, but 2 of 500 runs failed completely.
 - <a href="https://github.com/PyAutoLabs/PyAutoInsight/blob/main/knowledge/dynesty-default-evidence-scatter.md">DynestyStatic evidences scatter too much at default settings</a> (2026-10-15): On the blended three-Gaussian problem, long DynestyStatic runs spread in ln Z by 1.7 to 7.3 nat between seeds, depending on the dataset, and only 14 % of the short runs were accepted.
 
-<!-- decision-history:ea457cc1e93b234e71ba912e59e2cd8feaef29a9781a0b1e265b4c004f04d0bd -->
+<!-- decision-history:7b6b78a5fb406d5f940dc81e09dec65f8f9b4f20541ce87333717d986b9f409c -->
 ## Decision History
 
+- <a href="https://github.com/PyAutoLabs/PyAutoInsight/blob/main/decisions/gaussian-x3-release-drift-nss-blend-release-check-verdict.md">gaussian_x3 release check: consistent with wave 2, but too few runs to rule out a fall</a>
 - <a href="https://github.com/PyAutoLabs/PyAutoInsight/blob/main/decisions/hst-cleanslate-drop-numba-dense.md">Drop the numba_cpu dense leg from the HST clean-slate campaign</a>
 
 ## Sampler candidates

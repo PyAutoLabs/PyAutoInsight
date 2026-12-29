@@ -4,3 +4,9 @@ decisions:
   title: Drop the numba_cpu dense leg from the HST clean-slate campaign
   date: '2026-10-18'
   url: https://github.com/PyAutoLabs/PyAutoInsight/blob/main/decisions/hst-cleanslate-drop-numba-dense.md
+- id: gaussian-x3-release-drift-nss-blend-release-check-verdict
+  title: "gaussian_x3 release check: consistent with wave 2, but too few runs to rule out a fall"
+  date: '2026-12-29'
+  url: https://github.com/PyAutoLabs/PyAutoInsight/blob/main/decisions/gaussian-x3-release-drift-nss-blend-release-check-verdict.md
+  kind: verdict
+  campaign: gaussian-x3-release-drift
