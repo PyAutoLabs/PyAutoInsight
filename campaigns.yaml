@@ -143,11 +143,11 @@ campaigns:
   project: autolens_inference
 - id: gaussian-x3-release-drift
   title: 'gaussian_x3 release check: does the wave-2 evidence leader still hold at the current PyAutoFit release'
-  status: awaiting-ruling
-  updated: '2026-12-22'
-  next: 'The run is done and a verdict is proposed in proposals/gaussian-x3-release-drift-nss-blend-release-check.md. The human rules on it.'
+  status: complete
+  updated: '2026-12-29'
+  next: 'None. The human ruled on 2026-12-29: decisions/gaussian-x3-release-drift-nss-blend-release-check-verdict.md.'
   recent_progress: 'Card approved by the human in chat 2026-12-20 ("Approve the card"). autofit_inference PR #24 (merged 2026-12-21, closing #23) added --release-check. The step ran 2026-12-21 and its results merged the same day in autofit_inference PR #25: 30 runs planned, 22 judged, 12 accepted; the 30-minute limit stopped the rest.'
-  blockers: 'none for the run; no verdict has been ruled.'
+  blockers: 'none.'
   job_status: none — local only, no RAL compute
   evidence: https://github.com/PyAutoLabs/autofit_inference/pull/25
   project: autofit_inference
