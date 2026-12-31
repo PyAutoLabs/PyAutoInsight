@@ -1,6 +1,6 @@
 # PyAutoInsight — inference control room
 
-<!-- insight-inputs:2b6a3415155490fe4bdee719bbf276cb170fc11c3bb7e3c56a46651293c142a9 -->
+<!-- insight-inputs:1355c2861595cbb854776a2ca1b670695efd7bcffbe7e450f55ecace0c487343 -->
 
 | Where | Count |
 |---|---:|
@@ -74,9 +74,9 @@ Parked statuses: awaiting-compute-go waits for the human's /go on its RAL packet
 ### autolens_inference
 Capture source branch: main; revision: 8a1a39b642b1d5b0228ff81f63a21d4d4d8dd5be; fetched 2026-12-23T10:05:55Z; latest attempt 2026-12-25T11:12:45Z.
 
-<!-- insight:instance name=fit receipt=8927a0f92da1c9ce020c2c776c615a19c47b5f25 outcome=ok shown=8927a0f92da1c9ce020c2c776c615a19c47b5f25 -->
+<!-- insight:instance name=fit receipt=d19519bc68cc16faab271e490feda5e5c5446d73 outcome=ok shown=d19519bc68cc16faab271e490feda5e5c5446d73 -->
 ### autofit_inference
-Capture source branch: main; revision: 8927a0f92da1c9ce020c2c776c615a19c47b5f25; fetched 2026-12-29T11:48:51Z; latest attempt 2026-12-29T11:48:51Z.
+Capture source branch: main; revision: d19519bc68cc16faab271e490feda5e5c5446d73; fetched 2026-12-31T11:43:27Z; latest attempt 2026-12-31T11:43:27Z.
 
 ### Comparison problems
 
